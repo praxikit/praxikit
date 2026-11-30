@@ -8,7 +8,7 @@
   "https://github.com/cloudflare/mcp-server-cloudflare": "same",
   "https://github.com/cloudflare/security-audit-skill": "same",
   "https://github.com/coreyhaines31/marketingskills": "newer",
-  "https://github.com/crystaldba/postgres-mcp": "newer",
+  "https://github.com/crystaldba/postgres-mcp": "review",
   "https://github.com/Flux159/mcp-server-kubernetes": "newer",
   "https://github.com/freshtechbro/claudedesignskills": "same",
   "https://github.com/github/github-mcp-server": "review",
