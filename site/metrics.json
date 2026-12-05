@@ -1,24 +1,24 @@
 {
   "https://github.com/54yyyu/zotero-mcp": {
-    "stars": 6200,
+    "stars": 6300,
     "licence": "MIT",
     "pushed": "2026-11-26",
     "archived": false
   },
   "https://github.com/addyosmani/agent-skills": {
-    "stars": 122000,
+    "stars": 123000,
     "licence": "MIT",
     "pushed": "2026-12-03",
     "archived": false
   },
   "https://github.com/anthropics/claude-plugins-official": {
-    "stars": 49100,
+    "stars": 49200,
     "licence": "Apache-2.0",
     "pushed": "2026-12-03",
     "archived": false
   },
   "https://github.com/blader/humanizer": {
-    "stars": 76800,
+    "stars": 77200,
     "licence": "MIT",
     "pushed": "2026-11-19",
     "archived": false
@@ -30,7 +30,7 @@
     "archived": false
   },
   "https://github.com/ckreiling/mcp-server-docker": {
-    "stars": 762,
+    "stars": 761,
     "licence": "GPL-3.0",
     "pushed": "2026-08-06",
     "archived": false
@@ -42,13 +42,13 @@
     "archived": false
   },
   "https://github.com/cloudflare/security-audit-skill": {
-    "stars": 82100,
+    "stars": 82500,
     "licence": "MIT",
     "pushed": "2026-09-10",
     "archived": false
   },
   "https://github.com/coreyhaines31/marketingskills": {
-    "stars": 64200,
+    "stars": 64500,
     "licence": "MIT",
     "pushed": "2026-12-03",
     "archived": false
@@ -72,7 +72,7 @@
     "archived": false
   },
   "https://github.com/github/github-mcp-server": {
-    "stars": 34900,
+    "stars": 35000,
     "licence": "MIT",
     "pushed": "2026-12-03",
     "archived": false
@@ -114,25 +114,25 @@
     "archived": false
   },
   "https://github.com/microsoft/playwright-mcp": {
-    "stars": 40500,
+    "stars": 40600,
     "licence": "Apache-2.0",
     "pushed": "2026-11-26",
     "archived": false
   },
   "https://github.com/modelcontextprotocol/servers": {
-    "stars": 92500,
+    "stars": 92600,
     "licence": "NOASSERTION",
-    "pushed": "2026-11-26",
+    "pushed": "2026-12-03",
     "archived": false
   },
   "https://github.com/obra/superpowers": {
-    "stars": 332000,
+    "stars": 333000,
     "licence": "MIT",
     "pushed": "2026-11-26",
     "archived": false
   },
   "https://github.com/obsidianmd/obsidian-skills": {
-    "stars": 56200,
+    "stars": 56300,
     "licence": "MIT",
     "pushed": "2026-11-26",
     "archived": false
@@ -156,13 +156,13 @@
     "archived": false
   },
   "https://github.com/Vincentwei1021/video-shotcraft": {
-    "stars": 24700,
+    "stars": 25000,
     "licence": "Apache-2.0",
-    "pushed": "2026-11-26",
+    "pushed": "2026-12-03",
     "archived": false
   },
   "https://github.com/VoltAgent/awesome-claude-code-subagents": {
-    "stars": 26900,
+    "stars": 27000,
     "licence": "MIT",
     "pushed": "2026-10-29",
     "archived": false
@@ -170,7 +170,7 @@
   "https://github.com/voska/hass-mcp": {
     "stars": 353,
     "licence": "MIT",
-    "pushed": "2026-11-19",
+    "pushed": "2026-12-03",
     "archived": false
   }
 }
