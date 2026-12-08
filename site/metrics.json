@@ -1,12 +1,12 @@
 {
   "https://github.com/54yyyu/zotero-mcp": {
-    "stars": 6300,
+    "stars": 6400,
     "licence": "MIT",
     "pushed": "2026-11-26",
     "archived": false
   },
   "https://github.com/addyosmani/agent-skills": {
-    "stars": 123000,
+    "stars": 124000,
     "licence": "MIT",
     "pushed": "2026-12-03",
     "archived": false
@@ -18,7 +18,7 @@
     "archived": false
   },
   "https://github.com/blader/humanizer": {
-    "stars": 78000,
+    "stars": 78300,
     "licence": "MIT",
     "pushed": "2026-11-19",
     "archived": false
@@ -30,7 +30,7 @@
     "archived": false
   },
   "https://github.com/ckreiling/mcp-server-docker": {
-    "stars": 761,
+    "stars": 762,
     "licence": "GPL-3.0",
     "pushed": "2026-08-06",
     "archived": false
@@ -42,13 +42,13 @@
     "archived": false
   },
   "https://github.com/cloudflare/security-audit-skill": {
-    "stars": 83000,
+    "stars": 83300,
     "licence": "MIT",
     "pushed": "2026-09-10",
     "archived": false
   },
   "https://github.com/coreyhaines31/marketingskills": {
-    "stars": 65000,
+    "stars": 65200,
     "licence": "MIT",
     "pushed": "2026-12-03",
     "archived": false
@@ -72,7 +72,7 @@
     "archived": false
   },
   "https://github.com/github/github-mcp-server": {
-    "stars": 35000,
+    "stars": 35100,
     "licence": "MIT",
     "pushed": "2026-12-03",
     "archived": false
@@ -80,7 +80,7 @@
   "https://github.com/GLips/Figma-Context-MCP": {
     "stars": 16400,
     "licence": "MIT",
-    "pushed": "2026-11-12",
+    "pushed": "2026-12-03",
     "archived": false
   },
   "https://github.com/hashicorp/terraform-mcp-server": {
@@ -114,25 +114,25 @@
     "archived": false
   },
   "https://github.com/microsoft/playwright-mcp": {
-    "stars": 40700,
+    "stars": 40800,
     "licence": "Apache-2.0",
     "pushed": "2026-12-03",
     "archived": false
   },
   "https://github.com/modelcontextprotocol/servers": {
-    "stars": 92600,
+    "stars": 92700,
     "licence": "NOASSERTION",
     "pushed": "2026-12-03",
     "archived": false
   },
   "https://github.com/obra/superpowers": {
-    "stars": 334000,
+    "stars": 335000,
     "licence": "MIT",
-    "pushed": "2026-11-26",
+    "pushed": "2026-12-03",
     "archived": false
   },
   "https://github.com/obsidianmd/obsidian-skills": {
-    "stars": 57000,
+    "stars": 57300,
     "licence": "MIT",
     "pushed": "2026-11-26",
     "archived": false
@@ -150,13 +150,13 @@
     "archived": false
   },
   "https://github.com/upstash/context7": {
-    "stars": 66000,
+    "stars": 66100,
     "licence": "MIT",
     "pushed": "2026-12-03",
     "archived": false
   },
   "https://github.com/Vincentwei1021/video-shotcraft": {
-    "stars": 25600,
+    "stars": 25800,
     "licence": "Apache-2.0",
     "pushed": "2026-12-03",
     "archived": false
