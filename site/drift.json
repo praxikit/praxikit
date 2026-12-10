@@ -16,7 +16,7 @@
   "https://github.com/hashicorp/terraform-mcp-server": "review",
   "https://github.com/hustcc/mcp-mermaid": "same",
   "https://github.com/korotovsky/slack-mcp-server": "same",
-  "https://github.com/makenotion/notion-mcp-server": "same",
+  "https://github.com/makenotion/notion-mcp-server": "newer",
   "https://github.com/MarkusPfundstein/mcp-obsidian": "same",
   "https://github.com/microsoft/playwright-mcp": "review",
   "https://github.com/modelcontextprotocol/servers": "review",
