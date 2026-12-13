@@ -6,21 +6,21 @@
     "archived": false
   },
   "https://github.com/addyosmani/agent-skills": {
-    "stars": 124000,
+    "stars": 125000,
     "licence": "MIT",
     "pushed": "2026-12-03",
     "archived": false
   },
   "https://github.com/anthropics/claude-plugins-official": {
-    "stars": 49700,
+    "stars": 49800,
     "licence": "Apache-2.0",
     "pushed": "2026-12-10",
     "archived": false
   },
   "https://github.com/blader/humanizer": {
-    "stars": 79900,
+    "stars": 80300,
     "licence": "MIT",
-    "pushed": "2026-11-19",
+    "pushed": "2026-12-10",
     "archived": false
   },
   "https://github.com/brave/brave-search-mcp-server": {
@@ -42,13 +42,13 @@
     "archived": false
   },
   "https://github.com/cloudflare/security-audit-skill": {
-    "stars": 86200,
+    "stars": 86900,
     "licence": "MIT",
     "pushed": "2026-12-03",
     "archived": false
   },
   "https://github.com/coreyhaines31/marketingskills": {
-    "stars": 66000,
+    "stars": 66100,
     "licence": "MIT",
     "pushed": "2026-12-10",
     "archived": false
@@ -72,7 +72,7 @@
     "archived": false
   },
   "https://github.com/github/github-mcp-server": {
-    "stars": 35200,
+    "stars": 35300,
     "licence": "MIT",
     "pushed": "2026-12-10",
     "archived": false
@@ -132,7 +132,7 @@
     "archived": false
   },
   "https://github.com/obsidianmd/obsidian-skills": {
-    "stars": 58300,
+    "stars": 58500,
     "licence": "MIT",
     "pushed": "2026-11-26",
     "archived": false
@@ -150,13 +150,13 @@
     "archived": false
   },
   "https://github.com/upstash/context7": {
-    "stars": 66300,
+    "stars": 66400,
     "licence": "MIT",
     "pushed": "2026-12-10",
     "archived": false
   },
   "https://github.com/Vincentwei1021/video-shotcraft": {
-    "stars": 26700,
+    "stars": 26800,
     "licence": "Apache-2.0",
     "pushed": "2026-12-10",
     "archived": false
@@ -164,7 +164,7 @@
   "https://github.com/VoltAgent/awesome-claude-code-subagents": {
     "stars": 27200,
     "licence": "MIT",
-    "pushed": "2026-10-29",
+    "pushed": "2026-12-10",
     "archived": false
   },
   "https://github.com/voska/hass-mcp": {

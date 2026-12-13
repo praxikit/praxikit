@@ -26,6 +26,6 @@
   "https://github.com/supabase/mcp": "review",
   "https://github.com/upstash/context7": "review",
   "https://github.com/Vincentwei1021/video-shotcraft": "review",
-  "https://github.com/VoltAgent/awesome-claude-code-subagents": "same",
+  "https://github.com/VoltAgent/awesome-claude-code-subagents": "newer",
   "https://github.com/voska/hass-mcp": "newer"
 }

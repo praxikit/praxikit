@@ -1364,7 +1364,7 @@
     "kind": "skill",
     "source": "recommended",
     "added": "2026-11-17",
-    "commit": "a32f24407364c74c812b43c15926d638bee1e072",
+    "commit": "a7d8ee075f06e624024beac0d4485b179a5e16ab",
     "checks": "no-flags-found",
     "tags": [
       "writing",
@@ -1372,7 +1372,7 @@
       "text"
     ],
     "found": {
-      "files": 15,
+      "files": 23,
       "checks": [
         {
           "id": "shape",
@@ -1416,7 +1416,7 @@
         }
       ]
     },
-    "read": "2026-11-22",
+    "read": "2026-12-13",
     "reader": "scan",
     "readCommit": "b48c832f0f809c1b5658edbb838c2521b72f2413"
   },
