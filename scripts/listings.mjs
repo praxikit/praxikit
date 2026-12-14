@@ -96,6 +96,25 @@ export function entryFromRefresh(existing, scan, today, { expect = "", requireCl
 }
 
 /**
+ * Applies a refreshed entry (built by entryFromRefresh from a snapshot taken at scan time) to the list as it is NOW: only the fields a refresh owns
+ * (commit, checks, found, read, reader, readCommit) are taken from it. Wording, tags, pick and note stay as they are on the current entry, so an edit
+ * that landed between the scan and the publish is not overwritten, and a listing that was removed in between is NOT put back (it throws).
+ */
+export function refreshListing(list, entry) {
+  const at = list.findIndex((x) => sameRepo(x.url, entry.url));
+  if (at < 0) throw new Error("no longer listed");
+  const { reader: _r, readCommit: _c, read: _d, found: _f, commit: _k, checks: _s, ...rest } = list[at];
+  const cur = list[at];
+  const next = {
+    ...rest, commit: entry.commit, checks: entry.checks, ...(entry.found ? { found: entry.found } : {}), read: entry.read,
+    ...(entry.reader === "scan" ? { reader: "scan", readCommit: cur.reader === "scan" ? cur.readCommit : cur.commit } : {}),
+  };
+  const problems = validateListing(next);
+  if (problems.length) throw new Error("the refreshed entry is not valid: " + problems.join("; "));
+  return list.map((x, i) => (i === at ? next : x));
+}
+
+/**
  * Returns the list with the entry added; refuses a repository that is already listed, unless
  * `replace` is true, in which case the existing entry is replaced in place (a re-review).
  */
@@ -288,6 +307,8 @@ function main() {
     const existing = list.find((x) => sameRepo(x.url, url));
     if (!existing) { console.error("that repository is not listed"); process.exit(4); }
     const quiet = process.argv.includes("--quiet");
+    // an update a person approved is pinned to the commit they were shown; an empty or short pin would update to whatever is newest
+    if (!quiet && !/^[0-9a-f]{7,40}$/.test(clean(arg("--expect"), 40).toLowerCase())) { console.error("refresh needs --expect with the commit the maintainer was shown (at least 7 hex characters)"); process.exit(2); }
     const result = entryFromRefresh(existing, scanUrl(existing.url, ""), today, { expect: clean(arg("--expect"), 40).toLowerCase(), requireClean: quiet, reader: quiet ? "scan" : "person" });
     writeFileSync(join(dir, "comment.md"), result.comment.startsWith(MARKER) ? result.comment : `${MARKER}\n${result.comment}`);
     writeFileSync(join(dir, "status.txt"), result.ok ? "ok\n" : "blocked\n");
@@ -302,14 +323,15 @@ function main() {
     const listFile = arg("--file"), driftFile = arg("--drift");
     if (!listFile || !driftFile) { console.error("quiet-update needs --file and --drift"); process.exit(2); }
     const list = JSON.parse(readFileSync(listFile, "utf8")), drift = JSON.parse(readFileSync(driftFile, "utf8"));
-    let n = 0; const done = [];
+    let n = 0; const done = []; const changed = [];
     const next = list.map((l) => {
       if (n >= 6 || drift[l.url] !== "newer") return l;
       let r; try { r = entryFromRefresh(l, scanUrl(l.url, ""), today, { requireClean: true, reader: "scan" }); } catch { return l; }
       if (!r.ok) { console.log(`kept ${l.name}: ${r.reason}`); return l; }
-      n++; done.push(l.name); return r.entry;
+      n++; done.push(l.name); changed.push(r.entry); return r.entry;
     });
     if (n) writeFileSync(listFile, JSON.stringify(next, null, 2) + "\n");
+    if (arg("--entries-out")) writeFileSync(arg("--entries-out"), JSON.stringify(changed, null, 2) + "\n"); // re-applied on the newest main with: publish --refresh
     console.log(`quietly updated ${n}${n ? ": " + done.join(", ") : ""}`);
     return;
   }
@@ -317,14 +339,20 @@ function main() {
   if (cmd === "publish") {
     const entryFile = arg("--entry"), listFile = arg("--file");
     if (!entryFile || !listFile) { console.error("publish needs --entry and --file"); process.exit(2); }
-    const entry = JSON.parse(readFileSync(entryFile, "utf8"));
-    const problems = validateListing(entry);
-    if (problems.length) { console.error("refusing to publish: " + problems.join("; ")); process.exit(3); }
-    const list = existsSync(listFile) ? JSON.parse(readFileSync(listFile, "utf8")) : [];
-    let next;
-    try { next = appendListing(list, entry, process.argv.includes("--replace")); } catch (e) { console.error(String(e.message)); process.exit(4); }
+    const parsed = JSON.parse(readFileSync(entryFile, "utf8"));
+    const entries = Array.isArray(parsed) ? parsed : [parsed];
+    for (const entry of entries) { const problems = validateListing(entry); if (problems.length) { console.error("refusing to publish: " + problems.join("; ")); process.exit(3); } }
+    let next = existsSync(listFile) ? JSON.parse(readFileSync(listFile, "utf8")) : [];
+    // --refresh: the entry is a refresh of a kit that must still be listed (see refreshListing); --replace: an explicit re-review that may also add
+    const refresh = process.argv.includes("--refresh");
+    try {
+      for (const entry of entries) {
+        if (refresh && Array.isArray(parsed)) { try { next = refreshListing(next, entry); } catch (e) { console.log(`skipped ${entry.url}: ${e.message}`); } } // a batch skips a kit that is gone
+        else next = refresh ? refreshListing(next, entry) : appendListing(next, entry, process.argv.includes("--replace"));
+      }
+    } catch (e) { console.error(String(e.message)); process.exit(4); }
     writeFileSync(listFile, JSON.stringify(next, null, 2) + "\n");
-    console.log(`listed: ${entry.url} at ${entry.commit.slice(0, 7)}`);
+    for (const entry of entries) console.log(`listed: ${entry.url} at ${entry.commit.slice(0, 7)}`);
     return;
   }
 

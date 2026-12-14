@@ -33,9 +33,6 @@ jobs:
   edit:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    concurrency:
-      group: listings
-      cancel-in-progress: false
     permissions:
       contents: write
       actions: write
@@ -54,12 +51,7 @@ jobs:
           IN_NOTE: ${{ inputs.note }}
           IN_BY: ${{ inputs.decided_by }}
         run: |
-          node scripts/listings.mjs edit --url "$IN_URL" --name "$IN_NAME" --why "$IN_WHY" --tags "$IN_TAGS" --note "$IN_NOTE" --file site/listings.json
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/listings.json
-          git commit -m "listings: edit an entry (edit-listing workflow)"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          bash scripts/publish-change.sh "listings: edit an entry (edit-listing workflow)" "site/listings.json" -- \
+            node scripts/listings.mjs edit --url "$IN_URL" --name "$IN_NAME" --why "$IN_WHY" --tags "$IN_TAGS" --note "$IN_NOTE" --file site/listings.json
           gh workflow run deploy.yml --ref main
           echo "Edited. The site is redeploying." >> "$GITHUB_STEP_SUMMARY"

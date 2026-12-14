@@ -22,6 +22,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   migrate:
+    # the file name is allow-listed, so the file itself must be the reviewed one on main, not a branch's edit of it
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -12,8 +12,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Only this job's own repeats queue here (a newer waiting run replacing an older one is fine for a job that recomputes everything). Changes to the
+    # listing files are made on the newest main by publish-change.sh, so nothing else depends on a queue.
     concurrency:
-      group: listings
+      group: listing-drift
       cancel-in-progress: false
     permissions:
       contents: write
@@ -24,6 +26,7 @@ jobs:
         with:
           node-version: 22
       - name: Check for changes since review
+        shell: bash # bash -e -o pipefail: a failing step before "| tee" now fails the job instead of being hidden by tee
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -32,7 +35,8 @@ jobs:
           cp site/drift.json "$RUNNER_TEMP/drift-before.json" 2>/dev/null || echo '{}' > "$RUNNER_TEMP/drift-before.json"
           node scripts/listings.mjs drift --file site/listings.json --out site/drift.json | tee -a "$GITHUB_STEP_SUMMARY"
           # kits whose newer commits touch nothing that runs code, and whose automatic check is clean, move to the newest commit by themselves
-          node scripts/listings.mjs quiet-update --file site/listings.json --drift site/drift.json | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/listings.mjs quiet-update --file site/listings.json --drift site/drift.json --entries-out "$RUNNER_TEMP/quiet.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ -f "$RUNNER_TEMP/quiet.json" ] || echo '[]' > "$RUNNER_TEMP/quiet.json"
           if ! git diff --quiet -- site/listings.json; then node scripts/listings.mjs drift --file site/listings.json --out site/drift.json | tee -a "$GITHUB_STEP_SUMMARY"; fi
           NEWS=$(node scripts/listings.mjs drift-news --file site/listings.json --before "$RUNNER_TEMP/drift-before.json" --after site/drift.json | paste -sd, -)
           if [ -n "$NEWS" ]; then
@@ -44,11 +48,10 @@ jobs:
             echo "No status changed." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/drift.json site/metrics.json site/listings.json
-          git commit -m "listings: update review statuses and GitHub facts"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          # keep this run's results, then put them on the newest main (again from a fresh main if someone pushed meanwhile)
+          cp site/drift.json "$RUNNER_TEMP/drift.json"
+          cp site/metrics.json "$RUNNER_TEMP/metrics.json"
+          bash scripts/publish-change.sh "listings: update review statuses and GitHub facts" "site/drift.json site/metrics.json site/listings.json" -- \
+            bash scripts/apply-drift.sh "$RUNNER_TEMP"
           gh workflow run deploy.yml --ref main
           echo "Statuses updated. The site is redeploying." >> "$GITHUB_STEP_SUMMARY"
