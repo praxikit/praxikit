@@ -215,10 +215,10 @@ r = await act(owner, good.id, "reject", { note: "changed my mind" });
 must(r.headers.get("Location").endsWith("?m=already") && byKey("alice/good").status === "approved", "an approved submission cannot then be rejected");
 
 // ---- following the publish job
-RUNS = [{ id: 9001, display_title: `approve #${good.id}`, status: "in_progress", conclusion: null, created_at: "2026-11-15T10:00:00Z" }];
+RUNS = [{ id: 9001, display_title: `approve #${good.id}`, status: "in_progress", conclusion: null, created_at: new Date(Date.now() + 1000).toISOString() }];
 await call("/admin", { cookies: owner });
 must(byKey("alice/good").publish_state === "dispatched", "a job still running leaves the state alone");
-RUNS = [{ id: 9001, display_title: `approve #${good.id}`, status: "completed", conclusion: "success", created_at: "2026-11-15T10:00:00Z" }];
+RUNS = [{ id: 9001, display_title: `approve #${good.id}`, status: "completed", conclusion: "success", created_at: new Date(Date.now() + 1000).toISOString() }];
 await call("/admin", { cookies: owner });
 must(byKey("alice/good").publish_state === "dispatched", "a finished job whose listing is not live yet is checked again later");
 LISTED = ["https://github.com/alice/good"];
@@ -232,7 +232,7 @@ await submit(carol, "https://github.com/alice/third");
 const third = byKey("alice/third");
 await runScan(third.id);
 await act(owner, third.id, "approve", approveForm({ name: "Third" }));
-RUNS = [{ id: 9002, display_title: `approve #${third.id}`, status: "completed", conclusion: "failure", created_at: "2026-11-15T11:00:00Z" }];
+RUNS = [{ id: 9002, display_title: `approve #${third.id}`, status: "completed", conclusion: "failure", created_at: new Date(Date.now() + 1000).toISOString() }];
 const blockedHtml = await (await note(await call(`/admin/submissions/${third.id}`, { cookies: owner }))).text();
 row = byKey("alice/third");
 must(row.publish_state === "blocked" && row.publish_note.includes("https://github.com/praxikit/praxikit/actions/runs/9002") && blockedHtml.includes("Try publishing again"), "a failed job is Blocked, links to its run, and offers a retry");

@@ -167,5 +167,65 @@ must(codes.join() === "200,200,200,429,429", `public reads are cut off after the
 must((await call("/auth/login?mode=user", { e: limited })).status === 429 && (await call("/contributors", { e: limited })).status !== 429, "sign-in starts are limited too, ordinary pages are not");
 must((await call("/api/counts", { e: { ...env, LIMITER: { async limit() { throw new Error("down"); } } } })).status === 200, "if the limiter itself fails, visitors are let through");
 
+// ---- 11. state bugs found in the 2026-12-14 review
+{
+  const { d1Store } = await import("./src/lib/store.mjs");
+  const { syncPublishing } = await import("./src/lib/publish.mjs");
+  const store = d1Store(D1);
+  const SUBCOLS = readFileSync(join(here, "src/lib/store.mjs"), "utf8").match(/const COLUMNS = (\[[^\]]+\])/)[1]; const COLUMNS = JSON.parse(SUBCOLS);
+  const sub = (key) => store.insert(Object.fromEntries(COLUMNS.map((c) => [c, c === "submitted_by_id" ? 900 : c === "repo_key" ? key : c === "repo_url" ? "https://github.com/o/" + key : c === "source" ? "community" : c === "owner_type" ? "User" : c === "precheck_status" ? "pass" : "x"])));
+
+  // a reopened submission starts its checks again: it cannot be approved on the old scan
+  const a = await sub("reopen-me");
+  await store.setScan(a, { state: "done", label: "no-flags-found", commit: "abcdef123456", at: "2026-12-01T00:00:00Z" });
+  raw.prepare("UPDATE submissions SET status = 'approved', publish_state = 'blocked' WHERE id = ?").run(a);
+  must(await store.reopen(a), "a blocked publish can be reopened");
+  const ra = await store.get(a);
+  must(ra.status === "pending" && ra.scan_state === "" && ra.scan_label === "" && ra.scan_commit === "", `reopening clears the old scan: ${ra.scan_state}/${ra.scan_commit}`);
+
+  // a run from an earlier try does not decide the new one
+  const b = await sub("retry-me");
+  const now = Date.now();
+  raw.prepare("UPDATE submissions SET status = 'approved', publish_state = 'blocked', decided_at = ? WHERE id = ?").run(new Date(now - 3600_000).toISOString(), b);
+  await store.retry(b, new Date(now).toISOString());
+  raw.prepare("UPDATE submissions SET publish_state = 'dispatched' WHERE id = ?").run(b);
+  let runs = [{ display_title: "approve #" + b, status: "completed", conclusion: "failure", id: 1, created_at: new Date(now - 3500_000).toISOString() }];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init) => (String(input).includes("/actions/workflows/") ? json({ workflow_runs: runs }) : realFetch(input, init));
+  const penv = { ...env, GITHUB_DISPATCH_TOKEN: "tok", REPO: "praxikit/praxikit" };
+  await syncPublishing(penv, store, async () => false);
+  must((await store.get(b)).publish_state === "dispatched", "the failed run of the earlier try does not flip the retry back to blocked");
+  runs = [{ display_title: "approve #" + b, status: "completed", conclusion: "failure", id: 2, created_at: new Date(now + 5000).toISOString() }];
+  await syncPublishing(penv, store, async () => false);
+  must((await store.get(b)).publish_state === "blocked", "a failure of the run that was just started does block it");
+  globalThis.fetch = realFetch;
+
+  // Hide on a reported note takes it out of the queue, once
+  raw.prepare("INSERT INTO notes (user_id, login, item, text, status, reports, created_at) VALUES (31, 'hidee', ?, ?, 'hidden', 2, ?)").run(KEEL, GOOD, new Date().toISOString());
+  const noteId = raw.prepare("SELECT id FROM notes WHERE user_id = 31").get().id;
+  raw.prepare("INSERT INTO note_reports (note_id, user_id, created_at) VALUES (?, 41, 'x'), (?, 42, 'x')").run(noteId, noteId);
+  must((await store.notesToReviewCount()) >= 1, "a note hidden by two reports waits for a maintainer");
+  await store.decideNote(noteId, "hide"); await store.decideNote(noteId, "hide");
+  must(!(await store.notesToReview(50)).some((n) => n.id === noteId), "Hide takes a reported note out of the queue");
+  must(raw.prepare("SELECT COUNT(*) AS n FROM events WHERE user_id = 31 AND kind = 'strike'").get().n === 1, "and counts one strike, not one per click");
+
+  // a session issued before the account was deleted is refused; one issued after is a new account
+  raw.prepare("INSERT INTO events (user_id, kind, created_at) VALUES (700, 'deleted', ?)").run(new Date(Date.now() - 1000).toISOString());
+  const old = await sess({ sub: "zed", id: 700, role: "user", via: "", iat: Date.now() - 60000 });
+  const fresh = await sess({ sub: "zed", id: 700, role: "user", via: "", iat: Date.now() });
+  must((await post("/api/vote", old, { item: KEEL })).status !== 200, "a session from before the deletion cannot change anything");
+  must((await post("/api/vote", fresh, { item: KEEL })).status === 200, "signing in again after deleting the account works straight away");
+
+  // rewriting a note that is waiting or was hidden does not skip the review
+  const gil = await signIn("u-gil");
+  await post("/api/note", gil, { item: KEEL, text: GOOD }); // first note: waits
+  raw.prepare("UPDATE notes SET status = 'approved' WHERE user_id = 21 AND item = ?").run(KEEL);
+  await post("/api/note", gil, { item: "https://github.com/o/a", text: GOOD + " Second one." }); // trusted now
+  must(raw.prepare("SELECT status FROM notes WHERE user_id = 21 AND item = ?").get("https://github.com/o/a")?.status === "approved", "a person with an approved note is trusted on a new note");
+  raw.prepare("UPDATE notes SET status = 'hidden', reports = 2 WHERE user_id = 21 AND item = ?").run("https://github.com/o/a");
+  await post("/api/note", gil, { item: "https://github.com/o/a", text: GOOD + " Same words again, slightly different." });
+  must(raw.prepare("SELECT status FROM notes WHERE user_id = 21 AND item = ?").get("https://github.com/o/a")?.status === "pending", "rewriting a note that was hidden goes back to review, not straight to live");
+}
+
 if (failures.length) { console.error(failures.map((f) => "FAIL " + f).join("\n")); process.exit(1); }
 console.log("ok: every finding of the security review is closed: no open redirect, hidden names stay hidden, limits survive deletion, strikes send people back to review, deleted accounts are signed out everywhere, names are unique, deletion is atomic, reads use indexes, visitors are limited");

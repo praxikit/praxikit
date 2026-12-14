@@ -56,7 +56,7 @@ export async function runStates(env) {
       const m = /^approve #(\d{1,9})$/.exec(String(run.display_title ?? run.name ?? ""));
       if (!m) continue;
       const url = Number.isInteger(run.id) ? `https://github.com/${env.REPO}/actions/runs/${run.id}` : "";
-      out.set(Number(m[1]), { status: String(run.status ?? ""), conclusion: String(run.conclusion ?? ""), url });
+      out.set(Number(m[1]), { status: String(run.status ?? ""), conclusion: String(run.conclusion ?? ""), url, createdAt: Date.parse(run.created_at) || 0 });
     }
   } catch { /* leave the map as it is: the state stays "dispatched" and is checked again next time */ }
   return out;
@@ -77,7 +77,8 @@ export async function syncPublishing(env, store, listed) {
       if (Date.now() - Date.parse(s.decided_at) > 60_000) { await store.setPublish(s.id, "blocked", "The publish job was never started. Try again."); changed++; }
       continue;
     }
-    const run = runs.get(s.id);
+    let run = runs.get(s.id);
+    if (run && run.createdAt && Date.parse(s.decided_at) && run.createdAt < Date.parse(s.decided_at) - 30_000) run = undefined; // a run from an earlier try, not the one just started
     if (!run) { if (Date.now() - Date.parse(s.decided_at) > 15 * 60_000) { await store.setPublish(s.id, "blocked", "The publish job did not start. Try again."); changed++; } continue; }
     if (run.status !== "completed") continue;
     if (run.conclusion === "success" && (await listed(s.repo_key))) { await store.setPublish(s.id, "listed", run.url); changed++; }
