@@ -88,8 +88,10 @@ function loadKits() {
     .map((d) => {
       const dir = join(kitsDir, d.name);
       const k = readJson(join(dir, "kit.json"));
+      // the name becomes a folder and a web address: it must be the folder's own name, in the plain form every page and link assumes
+      if (k.name !== d.name || !/^[a-z0-9][a-z0-9-]*$/.test(String(k.name))) throw new Error(`kits/${d.name}/kit.json: "name" must equal the folder name and use lowercase letters, digits and hyphens`);
       const cl = join(dir, "CHANGELOG.md");
-      return { ...k, changelog: existsSync(cl) ? parseChangelog(readFileSync(cl, "utf8")) : [], adds: listAdds(dir), hooks: listHooks(dir) };
+      return { ...k, collections: k.collections ?? [], limits: k.limits ?? [], install: k.install ?? [], tags: k.tags ?? [], changelog: existsSync(cl) ? parseChangelog(readFileSync(cl, "utf8")) : [], adds: listAdds(dir), hooks: listHooks(dir) };
     }).sort((a, b) => a.name.localeCompare(b.name));
 }
 /** Other people's kits (listed, or marked as the owner's picks) from site/listings.json. A bad entry stops the build. */
@@ -1288,7 +1290,7 @@ const COMPARE_JS = `(function () {
   var box = document.getElementById("cmp"), raw = document.getElementById("cmp-data");
   if (!box || !raw) return;
   var data; try { data = JSON.parse(raw.textContent); } catch (e) { return; }
-  var byId = {}; data.forEach(function (k) { byId[k.id] = k; });
+  var byId = Object.create(null); data.forEach(function (k) { byId[k.id] = k; });
   var sel = []; var kind = "";
   var q = new URLSearchParams(location.search).get("k");
   if (q) q.split(",").slice(0, 3).forEach(function (id) { var k = byId[id]; if (k && (!kind || k.kind === kind)) { kind = k.kind; if (sel.indexOf(id) < 0) sel.push(id); } });
@@ -1452,7 +1454,7 @@ function policyPage() {
 
 function notFoundPage() {
   const body = `<div class="wrap sec page-head"><h1>That page isn't here.</h1><p class="lead">It may have moved when a kit was renamed or removed.</p><form class="search-page" role="search" action="${esc(HOME_URL)}search/" method="get"><label class="vh" for="nf-q">Search the catalogue</label><input id="nf-q" name="q" type="search" placeholder="Search kits, tags and pages" autocomplete="off" maxlength="100"><button class="btn" type="submit">Search</button></form><p><a class="btn" href="${esc(HOME_URL)}">See all kits</a></p></div>`;
-  return page({ title: "Not found — Praxikit", depth: 0, body, description: "Page not found." }).replace(/(href|src)="\.\//g, `$1="${HOME_URL}`);
+  return page({ title: "Not found — Praxikit", depth: 0, body, description: "Page not found." }).replace(/(href|src|action)="\.\//g, `$1="${HOME_URL}`).replace(/data-root="\.\/"/g, `data-root="${HOME_URL}"`);
 }
 
 // ---------- tags and search ----------
@@ -1494,7 +1496,7 @@ function buildSearchIndex(kits, listings, tagMap) {
   }
   for (const l of listings) out.push({ t: l.name, k: l.pick ? "pick" : "listed", u: l.url, p: lpath(l), ext: 1, d: [l.pick ? l.note : "", l.why].filter(Boolean).join(" "), g: tagsOf(l).join(" ") });
   for (const [t, l] of sortedTags(tagMap)) out.push({ t: `#${t}`, k: "tag", u: `tags/${t}/`, d: plural(l.length, "kit"), g: t });
-  for (const [t, u, d] of [["Kits", "kits/", "Every kit, by type"], ["My picks", "kits/?show=pick", "Kits the owner uses, with a note on how"], ["Contributors", "/contributors", "People who put kits forward, ranked"], ["Requests", "/requests", "Ask for a kit, or build one someone needs"], ["Submit a kit", "submit/", "Submit a public GitHub repository"], ["About", "about/", "Why Praxikit exists and how it is run"], ["Policy", "policy/", "What a listing means, reports and removals"], ["Privacy", "privacy/", "What is kept about you if you sign in"], ["Tags", "tags/", "Browse by tag"], ["Release feed", "feed.xml", "Subscribe to new versions"]]) out.push({ t, k: "page", u, d, g: "" });
+  for (const [t, u, d] of [["Kits", "kits/", "Every kit, by type"], ["My picks", "kits/?show=pick", "Kits the owner uses, with a note on how"], ["Contributors", "/contributors", "People who put kits forward, ranked"], ["Requests", "/requests", "Ask for a kit, or build one someone needs"], ["Submit a kit", "submit/", "Submit a public GitHub repository"], ["About", "about/", "Why Praxikit exists and how it is run"], ["Policy", "policy/", "What a listing means, reports and removals"], ["Privacy", "privacy/", "What is kept about you if you sign in"], ["Tags", "tags/", "Browse by tag"], ["Release feed", "feed.xml", "Subscribe to new versions"]]) { if (!APP && (u === "/contributors" || u === "/requests")) continue; out.push({ t, k: "page", u, d, g: "" }); }
   return out;
 }
 
@@ -1557,6 +1559,7 @@ for (const l of listings) write(`${lpath(l)}index.html`, listingPage(l, items));
 write("search-index.json", JSON.stringify(buildSearchIndex(kits, listings, tagMap)));
 write("404.html", notFoundPage());
 write("feed.xml", atomFeed(kits));
+{ const seen = new Map(); for (const c of new Set(kits.flatMap((k) => k.collections))) { const s = slug(c); if (!s || (seen.has(s) && seen.get(s) !== c)) throw new Error(`collection "${c}" has an empty or duplicate page address "${s}" (collections are addressed by their ASCII letters and digits)`); seen.set(s, c); } }
 for (const c of new Set(kits.flatMap((k) => k.collections))) write(`c/${slug(c)}/index.html`, collectionPage(c, kits));
 for (const k of kits) write(`k/${k.name}/index.html`, kitPage(k));
 write("logo.svg", LOGO_SVG);

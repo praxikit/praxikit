@@ -58,6 +58,7 @@ jobs:
           node site/a11y.test.mjs
           node site/behaviour.test.mjs
           node site/links.test.mjs
+          node site/edge.test.mjs
           node kits/pitch-panel/tests/skill.test.mjs
       - name: actionlint on workflows and the security template (pinned, checksum verified)
         env:
