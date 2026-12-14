@@ -107,9 +107,9 @@ export function appendListing(list, entry, replace = false) {
 }
 
 /**
- * Files whose change can change what a kit DOES on someone's machine without anyone asking it to: hooks, plugin and MCP configuration, install and
- * setup scripts, package manifests, shell scripts, containers. Instruction files (SKILL.md, agents, commands, rules) are not in this list: they change
- * constantly in active collections, and a daily alarm for them would teach everyone to ignore alarms. Edit this list on purpose, not casually.
+ * Files that run on their own whatever their extension: hooks, plugin and MCP configuration, install and setup scripts, shell scripts, containers.
+ * These always count. See INERT below for what does not: everything not named there counts too (a source file such as server.js or main.py is what
+ * a hook or an MCP config runs, so a change to it must be read by a person).
  */
 export const RUNS_CODE = [
   /^hooks?\//, /(^|\/)hooks?\.json$/, /(^|\/)\.?mcp\.json$/, /(^|\/)smithery\.ya?ml$/,
@@ -118,11 +118,15 @@ export const RUNS_CODE = [
 /** Manifests change all the time (versions, dependencies): they count only when the change touches what runs (scripts, bin, install hooks, commands, MCP servers). No patch to read (a big diff) counts. */
 export const MANIFESTS = [/^\.claude\//, /^\.claude-plugin\//, /(^|\/)(plugin|marketplace|server|package)\.json$/, /(^|\/)(pyproject\.toml|setup\.py|Cargo\.toml)$/];
 const RUNS_FIELD = /^[+-].*\b(scripts|bin|hooks?|mcpServers|command|args|preinstall|postinstall|install|prepare|entry_?points?|console_scripts|cmdclass)\b/m;
-/** The changed files that run code on their own. Each item is a file name, or {f, p} with the compare patch. */
+/** Files that cannot change what a kit does: prose, images, licences, lockfiles. Anything else counts, so a new file type is never waved through. Instruction files (SKILL.md, agents, commands, rules) are prose and stay quiet on purpose: they change constantly in active collections and a daily alarm for them would teach everyone to ignore alarms. The automatic re-check still reads them for network, program and hidden-instruction lines. */
+export const INERT = [/\.(md|mdx|txt|rst)$/i, /\.(png|jpe?g|gif|svg|webp|ico|pdf)$/i, /(^|\/)(LICEN[CS]E|COPYING|NOTICE|CHANGELOG|CODEOWNERS)(\.[a-z]+)?$/i, /(^|\/)\.gitignore$/, /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|poetry\.lock|Cargo\.lock|uv\.lock)$/];
+/** The changed files that run code on their own, or might. Each item is a file name, or {f, p} with the compare patch. */
 export const touchesRunning = (files) => files.filter((x) => {
   const f = typeof x === "string" ? x : x.f, p = typeof x === "string" ? undefined : x.p;
   if (RUNS_CODE.some((re) => re.test(f))) return true;
-  return MANIFESTS.some((re) => re.test(f)) && (typeof p !== "string" || RUNS_FIELD.test(p));
+  if (INERT.some((re) => re.test(f))) return false;
+  if (MANIFESTS.some((re) => re.test(f))) return typeof p !== "string" || RUNS_FIELD.test(p);
+  return true;
 });
 
 /**
@@ -130,7 +134,7 @@ export const touchesRunning = (files) => files.filter((x) => {
  * GitHub API. `run(args)` runs `gh` and returns stdout or throws an error with `.stderr`.
  * Returns { url: "same" | "newer" | "review" | "unreachable" }:
  *   same        the repository is still at the commit that was read
- *   newer       it has newer commits, none of which touch files that run code on their own (see RUNS_CODE): a quiet note, no re-review needed
+ *   newer       it has newer commits, none of which touch anything but prose, images, licences or lockfiles (see INERT and RUNS_CODE): a quiet note, no re-review needed
  *   review      newer commits touch such files, or there are too many changes to tell, or the reviewed commit is gone from its history: needs a person to read it again
  *   unreachable removed or made private
  * A transient failure (network, rate limit) keeps the previous answer instead of flipping a listing.

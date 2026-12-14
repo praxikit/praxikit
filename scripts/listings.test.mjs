@@ -158,7 +158,7 @@ must(p.status === 3 && JSON.parse(readFileSync(list, "utf8")).length === 1, "an 
     if (repo === "limited" && isCompare) throw err("gh: API rate limit exceeded (HTTP 403)");
     if (!isCompare) return "main\n";
     if (repo === "same") return cmp(0, []);
-    if (repo === "docs") return cmp(7, ["README.md", "docs/installation.md", "skills/new/SKILL.md", "src/index.ts", "package-lock.json"]);
+    if (repo === "docs") return cmp(7, ["README.md", "docs/installation.md", "skills/new/SKILL.md", "package-lock.json"]);
     if (repo === "hooks") return cmp(2, ["README.md", "hooks/hooks.json"]);
     if (repo === "mcp") return cmp(1, [".mcp.json"]);
     if (repo === "pkg") return cmp(3, ["packages/cli/package.json"]);
@@ -170,7 +170,7 @@ must(p.status === 3 && JSON.parse(readFileSync(list, "utf8")).length === 1, "an 
   const before = { [U("flaky")]: "same", [U("limited")]: "review", [U("oldnum")]: "same", [U("not-listed-any-more")]: "review" };
   const d = computeDrift(L, before, fake);
   must(d[U("same")] === "same", "same commit is 'same'");
-  must(d[U("docs")] === "newer", "newer commits that touch only docs, instructions, source and lockfiles are 'newer': a quiet note, no re-review");
+  must(d[U("docs")] === "newer", "newer commits that touch only docs, instructions and lockfiles (a source file no longer counts as quiet) are 'newer': a quiet note, no re-review");
   must(d[U("hooks")] === "review" && d[U("mcp")] === "review" && d[U("pkg")] === "review", "newer commits that touch hooks, MCP configuration or a package manifest need re-review");
   must(d[U("many")] === "review", "too many changed files to judge from their names need re-review");
   must(d[U("gone")] === "unreachable", "a repository that returns 404 is 'unreachable'");
@@ -185,7 +185,9 @@ must(p.status === 3 && JSON.parse(readFileSync(list, "utf8")).length === 1, "an 
   must(seen.some((p) => p.includes(`/compare/${SHA}...main`)), "the compare call uses the reviewed commit and the default branch");
   // what counts as files that run code, and the owner's alert for the ones that newly need re-review
   must(touchesRunning([{ f: "package.json", p: "@@\n-  \"version\": \"1.0.0\"\n+  \"version\": \"1.0.1\"" }, { f: "plugin.json", p: "@@\n+  \"hooks\": \"x\"" }, { f: "package.json", p: "@@\n+  \"scripts\": { \"postinstall\": \"x\" }" }, { f: "server.json" }]).length === 3, "a manifest counts only when its patch touches what runs, or when there is no patch to read");
-  must(touchesRunning(["README.md", "hooks/x.json", "scripts/install.sh", "docs/installation.md", "skills/a/SKILL.md", ".claude-plugin/plugin.json", "src/app.ts"]).join() === "hooks/x.json,scripts/install.sh,.claude-plugin/plugin.json", "files that run code are named by what they are, not by a word in the name");
+  must(touchesRunning(["README.md", "hooks/x.json", "scripts/install.sh", "docs/installation.md", "skills/a/SKILL.md", ".claude-plugin/plugin.json", "src/app.ts"]).join() === "hooks/x.json,scripts/install.sh,.claude-plugin/plugin.json,src/app.ts", "files that run code are named by what they are, and any source file counts, not a word in the name");
+  must(touchesRunning(["server.js", "plugin/hooks/x.js", "main.py", "lib/a.go", "cli.rs", ".env", "data.json", "config.yml"]).length === 8, "an MCP server or hook target in any language counts as running: a quiet update must never move a kit past a changed source file");
+  must(touchesRunning(["README.md", "docs/a.mdx", "CHANGELOG", "LICENSE", "NOTICE.txt", "logo.png", "package-lock.json", "yarn.lock", ".gitignore", "skills/a/SKILL.md"]).length === 0, "prose, images, licences, lockfiles and instruction files stay quiet");
   const names = newlyNeedingReview([{ ...good, url: U("a"), name: "A" }, { ...good, url: U("b"), name: "B" }, { ...good, url: U("c"), name: "C" }, { ...good, url: U("d"), name: "D" }], { [U("a")]: "same", [U("b")]: "review", [U("c")]: "changed" }, { [U("a")]: "review", [U("b")]: "review", [U("c")]: "review", [U("d")]: "newer" });
   must(names.join() === "A", "the owner is told only about kits that newly need re-review (a kit already waiting, or a legacy 'changed', is not told again)");
 }
