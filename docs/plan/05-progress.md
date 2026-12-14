@@ -212,3 +212,17 @@
 - Workflows: every Action pinned to a commit, the Cloudflare token only in the step that deploys, wrangler locked with a lockfile, Dependabot, a weekly passive ZAP scan, `security.txt`, a `sync-secret` workflow.
 - New: push alerts to the owner via ntfy for things waiting for review (`NTFY_TOPIC`). See `docs/security.md`.
 - Needs the owner: migration 0010, and the ntfy topic (steps in api/README.md).
+
+## 2026-11-18 to 2026-11-22 — Reviews, updates and polish (recorded 2026-12-14 from git history)
+- Review tiers for listings (same, newer commits, needs re-review); the daily job moves clean quiet changes to the newest commit and Admin, Updates lists the ones a person must read (`update-listing` workflow, pinned to the commit shown).
+- Navigation: Contributors and Requests under one Community entry. Home opens with search, use-case chips and one cover per kind. Listing pages show the commit and date the report covers, what it can touch, more from the author and similar kits. Compare up to three kits. Layout audit tool, a five-file stylesheet in three cascade layers, a fix for cover colours blocked by the CSP.
+- Speed: progress bar between pages, prefetch after the pointer rests on a link (never account, admin or API addresses), short browser cache, skeletons while community blocks load, buttons that cannot be pressed twice.
+- Keel 0.7.0 (2026-11-22): scope gate, task sizes, context meter and `/keel:handoff`, month guard, `/keel:route`, tool thrift, `/keel:report`, critic on its own tier. Its own progress log has the checks.
+- Not written down at the time: this entry and the phases and decisions edits were added on 2026-12-14.
+
+## 2026-12-14 — Audit with `gh`, docs sync, goal set
+- Checked with `gh` (account `royal-programmer`): repository public, 0 stars, one view in the last two weeks; the org has one member, who is also the only `maintainers` member. Latest `check` run on main: success (2026-11-22). Daily `listing-drift` and `deploy` runs: success every day since 2026-12-08. Twelve releases, last `keel-v0.6.1` and `pitch-panel-v0.2.1`: **there is no `keel-v0.6.2` or `keel-v0.7.0` tag or release**, although both versions are in the manifests. Fix before the next release.
+- Failed runs: only `approve-submission`, 11-17 to 11-21, for submissions #2 and #3. Exit code 4 is the listings script refusing a duplicate or unknown entry (correct); one run was `blocked` by the scan. Not a defect, but the app should say clearly when a retry is refused because the kit is already listed.
+- Open pull requests: five Dependabot PRs (wrangler, setup-node, upload-artifact, checkout, download-artifact), four over four weeks old.
+- Decisions recorded (see `02-decisions.md` 16 to 18): the goal is a real community marketplace with per-agent copy-to-install; one approver (owner or `maintainers` team member); `site/dist-app/` removed.
+- Phases 5 to 7 added to `03-phases.md`. Marketing automation is waiting for the owner's plan.
