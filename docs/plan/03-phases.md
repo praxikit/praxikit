@@ -41,8 +41,11 @@ Built beyond the original brief: Cloudflare Worker and D1 app, GitHub sign-in, s
 
 ## Phase 7 — reach ⬜
 **Goal:** praxikit.com is found and shared.
-**Tasks:** per-kit titles, descriptions and share images; sitemap and structured data already exist, so verify them in Search Console; submit to relevant directories; contributor docs. Marketing automation: to be discussed with the owner, then critiqued before building.
+**Tasks:** per-kit titles, descriptions and share images; sitemap and structured data already exist, so verify them in Search Console; submit to relevant directories; contributor docs. Social marketing automation is Phase 8.
 **Checks:** pages indexed; Lighthouse stays at or above its 2026-11-16 scores.
+
+## Phase 8 — marketing pipeline ⬜ (after Phases 5 and 6)
+Themed reels generated from the catalogue, comment keyword to kit link, a coverage tracker, staged autonomy. Brief and critique: `06-marketing.md`. Starts with design options for the owner to choose from.
 
 ## Later ⬜
 CLI for non-plugin kits; second approver; sponsor link. Each goes through the critique gate first.
