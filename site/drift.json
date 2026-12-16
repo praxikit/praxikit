@@ -9,7 +9,7 @@
   "https://github.com/cloudflare/security-audit-skill": "same",
   "https://github.com/coreyhaines31/marketingskills": "newer",
   "https://github.com/crystaldba/postgres-mcp": "review",
-  "https://github.com/Flux159/mcp-server-kubernetes": "newer",
+  "https://github.com/Flux159/mcp-server-kubernetes": "review",
   "https://github.com/freshtechbro/claudedesignskills": "same",
   "https://github.com/github/github-mcp-server": "review",
   "https://github.com/GLips/Figma-Context-MCP": "same",
@@ -18,7 +18,7 @@
   "https://github.com/korotovsky/slack-mcp-server": "same",
   "https://github.com/makenotion/notion-mcp-server": "newer",
   "https://github.com/MarkusPfundstein/mcp-obsidian": "same",
-  "https://github.com/microsoft/playwright-mcp": "review",
+  "https://github.com/microsoft/playwright-mcp": "same",
   "https://github.com/modelcontextprotocol/servers": "review",
   "https://github.com/obra/superpowers": "review",
   "https://github.com/obsidianmd/obsidian-skills": "review",
@@ -27,5 +27,5 @@
   "https://github.com/upstash/context7": "review",
   "https://github.com/Vincentwei1021/video-shotcraft": "review",
   "https://github.com/VoltAgent/awesome-claude-code-subagents": "newer",
-  "https://github.com/voska/hass-mcp": "newer"
+  "https://github.com/voska/hass-mcp": "review"
 }
