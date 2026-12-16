@@ -105,7 +105,16 @@ must(idx.includes('href="./l/o-rec/"') && !idx.includes('class="icon-act"') && !
 must(!idx.includes('class="details"') && !idx.includes(">Details<") && !idx.includes("View details"), "cards have no action row: the whole card opens its page");
 const skillsPage = readFileSync(join(out, "kits/skills/index.html"), "utf8");
 const commHtml = readFileSync(join(out, "l/o-comm/index.html"), "utf8"), recHtml = readFileSync(join(out, "l/o-rec/index.html"), "utf8");
-must(recHtml.includes("How to install") && recHtml.includes("not in the Praxikit marketplace") && recHtml.includes("#readme"), "a listed kit says how to install it and that it is not in the marketplace");
+must(recHtml.includes("<h2>Install</h2>") && recHtml.includes("not in the Praxikit marketplace") && recHtml.includes("#readme"), "a listed kit says how to install it and that it is not in the marketplace");
+{
+  const ownHtml = readdirSync(join(out, "k")).map((d) => readFileSync(join(out, "k", d, "index.html"), "utf8"))[0];
+  for (const [label, h] of [["a kit page", ownHtml], ["a listing page", recHtml]]) {
+    const two = h.indexOf('<div class="two has-head">'), head = h.indexOf('<div class="kit-head">'), main = h.indexOf('<div class="main-col">'), side = h.indexOf('<aside class="side">');
+    must(two > 0 && head > two && main > head && side > main, label + " has the same layout: header, then the main column, with the install box in the side column");
+    const box = h.slice(side, h.indexOf("</aside>", side));
+    must(box.includes("<h2>Install</h2>") && box.includes('<details class="ask">'), label + ": the install box is in the side column and the long agent prompt is collapsed");
+  }
+}
 must(recHtml.includes("What the check found") && recHtml.includes("42 files read") && recHtml.includes("Look closer") && recHtml.includes("3 lines &amp; more") && recHtml.includes("does not mean the kit is unsafe"), "a listing page shows what the check found, escaped, with the plain meaning of the words");
 must(recHtml.includes("This report describes commit") && recHtml.includes("does not cover changes made to the repository after that commit") && recHtml.includes("What it can touch") && recHtml.includes("Not found") && !commHtml.includes("What it can touch"), "a listing page says which commit the report describes, and shows what it can touch only when the check results were saved");
 must(commHtml.includes("What the check found") && commHtml.includes("were not saved for this listing yet"), "a listing without the record says so instead of hiding the section");
