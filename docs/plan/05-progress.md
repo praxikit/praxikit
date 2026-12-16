@@ -237,3 +237,14 @@
   - Site generator: missing manifest fields no longer crash the build; kit name must be its folder and a plain address; colliding or empty collection addresses are refused; the 404 works at any depth; search no longer offers pages that 404; compare ignores prototype names; long h1 wraps.
 - **Not yet done from the review:** parallel requests can overshoot the "count then insert" limits; `/submit` and `/auth/callback` are not rate-limited; note and request login snapshots after a rename; `inFlight` and `pending` list caps; schema versus migration drift on `profiles.public`; link filter gaps; the version-bump gate skips on a force-push; drift is silent about repositories that vanish; Atom feed has no author and unstable IDs for undated entries; collections page canonical; changelog headings like `## Unreleased`; duplicate update command in the kit sidebar.
 - **Still owed from the live-checks list:** a fresh install of Keel 0.7.0 with each hook seen firing; the 0.6.2 and 0.7.0 tags and releases; push and CI on GitHub (nothing is pushed).
+
+## 2026-12-16 - UI polish pass (branch `ui-polish`)
+Audit with the unslop checklist (heydamir/unslop, CC BY 4.0) plus a browser sweep with agent-browser (Chrome) over every page type at 390, 768 and 1440 wide, light and dark. No page scrolls sideways at any width.
+- Surfaces are now a neutral ramp instead of indigo/lavender; the violet accent stays for the primary action, links and selection.
+- Weights capped at 600; display tracking eased (hero h1 -.05em to -.03em); no uppercase tracked labels outside the cover art; `em` no longer italic.
+- Buttons, tabs and the hero search use the 10px control radius; pills stay for tags, counts and kind labels.
+- Removed the hero colour wash and the blurred header; cards change border/surface on hover, no lift or shadow.
+- Hero: "Browse all kits" is secondary to the search button (one primary).
+- Check facts panel uses hairlines, not 3 to 8px black rules.
+- Bugs found while exploring: stored scan notes read "8 line s" (the `(s)` plural was mangled); the scanner now writes real plurals and the page repairs old notes. The kit page had the update command twice and a changelog that made keel 15,000px tall on a phone: the three newest releases show, older ones sit in a "Show N older releases" fold.
+- Not changed: cover cards and block mark (the signature), kit page structure, font stack.

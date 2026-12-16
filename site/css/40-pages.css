@@ -47,7 +47,7 @@
   align-items: baseline;
 }
 .feed-meta a {
-  font-weight: 650;
+  font-weight: 600;
 }
 .feed-meta time {
   font-size: var(--fs-sm);
@@ -75,7 +75,7 @@
 }
 .faq summary {
   cursor: pointer;
-  font-weight: 650;
+  font-weight: 600;
 }
 .faq details p {
   margin: .6rem 0 0;
@@ -109,7 +109,7 @@
 }
 .submit-form label {
   display: block;
-  font-weight: 650;
+  font-weight: 600;
   margin: 1.1rem 0 .4rem;
 }
 .submit-form .row {
@@ -204,7 +204,7 @@
   border-top: 0;
 }
 .checks .mark {
-  font-weight: 700;
+  font-weight: 600;
   width: 1.2em;
   flex: none;
 }
@@ -257,7 +257,7 @@
   margin: .25rem 0;
 }
 .viewall {
-  font-weight: 650;
+  font-weight: 600;
   font-size: var(--fs-sm);
   white-space: nowrap;
 }
@@ -270,7 +270,7 @@
   padding-top: 6px;
   font-size: var(--fs-sm);
   color: var(--accent);
-  font-weight: 650;
+  font-weight: 600;
 }
 .type-row {
   display: flex;
@@ -432,7 +432,7 @@
 .mini-board .rank {
   width: 1.4rem;
   text-align: center;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--spark);
   font-variant-numeric: tabular-nums;
 }
@@ -472,9 +472,9 @@
   gap: 8px;
   min-height: 46px;
   padding: 0 18px;
-  border-radius: 99px;
+  border-radius: 10px;
   font-size: var(--fs-md);
-  font-weight: 650;
+  font-weight: 600;
   background: var(--card);
 }
 .vote-btn .count {
@@ -523,7 +523,7 @@
 }
 .note-form label {
   display: block;
-  font-weight: 650;
+  font-weight: 600;
   margin-bottom: .4rem;
 }
 .note-form textarea {
@@ -606,7 +606,7 @@
   border-radius: 50%;
   background: var(--accent-bg);
   color: var(--accent);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--fs-sm);
 }
 .feed {
@@ -751,7 +751,7 @@ td.res-pass {
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--fg);
   text-decoration: none;
-  font-weight: 650;
+  font-weight: 600;
 }
 .chip-link:hover {
   box-shadow: inset 0 0 0 2px var(--accent);
@@ -773,8 +773,8 @@ td.res-pass {
 }
 .checklabel {
   background: var(--card);
-  border: 3px solid var(--fg);
-  border-radius: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   padding: var(--s5) var(--s6);
   margin-top: var(--s5) !important;
 }
@@ -782,7 +782,7 @@ td.res-pass {
   font-size: 1.7rem;
   margin: 0;
   padding-bottom: var(--s2);
-  border-bottom: 8px solid var(--fg);
+  border-bottom: 1px solid var(--line);
   letter-spacing: -.03em;
 }
 .checklabel h3 {
@@ -790,7 +790,7 @@ td.res-pass {
   font-size: 1.1rem;
   margin: var(--s4) 0 0;
   padding-bottom: var(--s1);
-  border-bottom: 4px solid var(--fg);
+  border-bottom: 1px solid var(--line);
 }
 .lrow {
   display: flex;
@@ -801,7 +801,7 @@ td.res-pass {
   border-bottom: 1px solid var(--line);
 }
 .lrow > span:last-child {
-  font-weight: 700;
+  font-weight: 600;
   text-align: right;
   flex: none;
 }
@@ -812,8 +812,8 @@ td.res-pass {
   font-size: var(--fs-xs);
 }
 .lrow.big {
-  font: 800 1.15rem var(--display);
-  border-bottom: 4px solid var(--fg);
+  font: 600 1.15rem var(--display);
+  border-bottom: 1px solid var(--line);
 }
 .lrow.res-flag > span:last-child {
   color: var(--warn);
@@ -863,7 +863,7 @@ td.res-pass {
 
 /* the home page opens with a search: a wide field, a few searches to try, and the kits right below */
 .hero-search { display: flex; gap: var(--s2); margin: var(--s4) 0 var(--s3); max-width: 36rem; }
-.hero-search input { flex: 1 1 auto; min-width: 0; min-height: 52px; padding: 0 var(--s4); border-radius: var(--pill, 999px); border: 2px solid var(--line); background: var(--card); color: var(--fg); font: inherit; font-size: var(--fs-md, 1.05rem); }
+.hero-search input { flex: 1 1 auto; min-width: 0; min-height: 52px; padding: 0 var(--s4); border-radius: 10px; border: 2px solid var(--line); background: var(--card); color: var(--fg); font: inherit; font-size: var(--fs-md, 1.05rem); }
 .hero-search input:focus-visible { border-color: var(--accent); outline: 3px solid var(--accent-bg); outline-offset: 0; }
 .hero-search .btn { min-height: 52px; flex: none; }
 .try { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
@@ -882,9 +882,9 @@ td.res-pass {
 
 /* compare: pick a type, pick up to three kits, read the table */
 .cmp-kinds { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s4) 0; }
-.cmp-kinds button { min-height: 44px; padding: 0 var(--s4); border-radius: var(--pill, 999px); border: 0; background: var(--card); color: var(--fg); font: inherit; font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
-.cmp-kinds button[aria-pressed="true"] { background: var(--fg); color: var(--bg); box-shadow: none; }
-.cmp-pick { border: 0; padding: 0; margin: var(--s4) 0; display: grid; gap: var(--s1); grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.cmp-kinds button { min-height: 44px; padding: 0 var(--s4); border-radius: 10px; border: 0; background: var(--card); color: var(--fg); font: inherit; font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+.cmp-kinds button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); box-shadow: none; }
+.cmp-pick { border: 0; padding: 0; margin: var(--s4) 0; display: grid; gap: var(--s1); grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
 .cmp-pick legend { padding: 0; margin-bottom: var(--s2); font-weight: 600; }
 .cmp-pick .check { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
 .cmp-table { overflow-x: auto; margin: var(--s4) 0; }
@@ -907,3 +907,6 @@ button.is-busy::before, .btn.is-busy::before { content: ""; display: inline-bloc
 
 /* in the hero stack the next cover overlaps the left side of the one behind it, so the last cover keeps its name on the right */
 .stack .cover:nth-child(3) .cn { text-align: right; margin-left: auto; }
+.log-more { margin-top: var(--s4); }
+.log-more > summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.log-more[open] > summary { margin-bottom: var(--s3); }

@@ -126,6 +126,7 @@ const decode = (buf) => {
   return buf.includes(0) ? { odd: true } : { text: buf.toString("utf8") };
 };
 /** A line longer than the scan window is read in overlapping pieces, so padding in front of a payload hides nothing. */
+const pl = (n) => (n === 1 ? "" : "s");
 const pieces = (s) => { if (s.length <= LIMITS.lineScan) return [s]; const out = []; for (let o = 0; o < s.length; o += LIMITS.lineScan - 200) out.push(s.slice(o, o + LIMITS.lineScan)); return out; };
 
 const head = (p, n = 4) => { try { const fd = openSync(p, "r"); const b = Buffer.alloc(n); const k = readSync(fd, b, 0, n, 0); closeSync(fd); return b.subarray(0, k); } catch { return Buffer.alloc(0); } };
@@ -260,25 +261,25 @@ export function scanDir(root, declared = "") {
 
   // network and process execution
   const wantsNone = /\b(?:nothing|none|no network|no network calls)\b/i.test(String(declared).slice(0, 2000));
-  const docsNote = (n, what) => (n ? [`${n} mention(s) of ${what} in documentation files. Not counted as findings: documentation often shows examples.`] : []);
-  const netNotes = hits.netCode.length ? [`${hits.netCode.length} line(s) in code that look like network access:`, ...hits.netCode.slice(0, LIMITS.shown)] : ["No network access patterns in code."];
+  const docsNote = (n, what) => (n ? [`${n} mention${pl(n)} of ${what} in documentation files. Not counted as findings: documentation often shows examples.`] : []);
+  const netNotes = hits.netCode.length ? [`${hits.netCode.length} line${pl(hits.netCode.length)} in code that look like network access:`, ...hits.netCode.slice(0, LIMITS.shown)] : ["No network access patterns in code."];
   if ((hits.netCode.length || hits.netInstr.length) && wantsNone) netNotes.push("The submission said it sends nothing. That does not match the lines found; a person should look.");
   add("network", "Network access in code", hits.netCode.length ? "flag" : "pass", [...netNotes, ...docsNote(hits.netDocs, "network commands")]);
-  add("exec", "Runs other programs or code, in code", hits.execCode.length ? "flag" : "pass", hits.execCode.length ? [`${hits.execCode.length} line(s) in code:`, ...hits.execCode.slice(0, LIMITS.shown), ...docsNote(hits.execDocs, "running programs or eval")] : ["No process-execution or eval patterns in code.", ...docsNote(hits.execDocs, "running programs or eval")]);
+  add("exec", "Runs other programs or code, in code", hits.execCode.length ? "flag" : "pass", hits.execCode.length ? [`${hits.execCode.length} line${pl(hits.execCode.length)} in code:`, ...hits.execCode.slice(0, LIMITS.shown), ...docsNote(hits.execDocs, "running programs or eval")] : ["No process-execution or eval patterns in code.", ...docsNote(hits.execDocs, "running programs or eval")]);
   const instrHits = [...hits.netInstr, ...hits.execInstr];
-  add("instructions", "Commands in agent instructions", instrHits.length ? "flag" : "pass", instrHits.length ? [`${instrHits.length} line(s) in skill, agent, command or rules files that tell an agent to use the network or run programs:`, ...instrHits.slice(0, LIMITS.shown)] : ["None found in skill, agent, command or rules files."]);
+  add("instructions", "Commands in agent instructions", instrHits.length ? "flag" : "pass", instrHits.length ? [`${instrHits.length} line${pl(instrHits.length)} in skill, agent, command or rules files that tell an agent to use the network or run programs:`, ...instrHits.slice(0, LIMITS.shown)] : ["None found in skill, agent, command or rules files."]);
 
   // oddities
   const odd = [];
-  if (binaries.length) odd.push(`${binaries.length} compiled or binary file(s): ${binaries.slice(0, 4).map((b) => safe(b, 50)).join(", ")}`);
-  if (symlinks.length) odd.push(`${symlinks.length} symbolic link(s), not followed: ${symlinks.slice(0, 3).map((s) => safe(s, 50)).join(", ")}`);
-  if (tree.submodules.length) odd.push(`${tree.submodules.length} git submodule(s), not fetched or read: ${tree.submodules.slice(0, 3).map((s) => safe(s, 50)).join(", ")}`);
+  if (binaries.length) odd.push(`${binaries.length} compiled or binary file${pl(binaries.length)}: ${binaries.slice(0, 4).map((b) => safe(b, 50)).join(", ")}`);
+  if (symlinks.length) odd.push(`${symlinks.length} symbolic link${pl(symlinks.length)}, not followed: ${symlinks.slice(0, 3).map((s) => safe(s, 50)).join(", ")}`);
+  if (tree.submodules.length) odd.push(`${tree.submodules.length} git submodule${pl(tree.submodules.length)}, not fetched or read: ${tree.submodules.slice(0, 3).map((s) => safe(s, 50)).join(", ")}`);
   if (skippedDirs.length) odd.push(`${skippedDirs.length} committed node_modules folder(s), not read: ${skippedDirs.slice(0, 3).map((s) => safe(s, 50)).join(", ")}`);
-  if (unread.length) odd.push(`${unread.length} text or code file(s) over ${LIMITS.fileBytes / 1e6} MB, not read: ${unread.slice(0, 3).map((s) => safe(s, 50)).join(", ")}`);
-  if (unreadable.length) odd.push(`${unreadable.length} file(s) that should be text but hold binary data or an unusual encoding, not read: ${unreadable.slice(0, 3).map((s) => safe(s, 50)).join(", ")}`);
-  if (hits.huge.length) odd.push(`${hits.huge.length} line(s) over ${LIMITS.lineScan} characters (read in pieces, but padding like this can hide something): ${hits.huge.slice(0, 3).join(", ")}`);
-  if (hits.long.length) odd.push(`${hits.long.length} code line(s) over 2000 characters (possible minified or obfuscated code): ${hits.long.slice(0, 3).join(", ")}`);
-  if (hits.injection.length) odd.push(`${hits.injection.length} instruction(s) in markdown that ask a model to act against the user: ${hits.injection.slice(0, 3).join(", ")}`);
+  if (unread.length) odd.push(`${unread.length} text or code file${pl(unread.length)} over ${LIMITS.fileBytes / 1e6} MB, not read: ${unread.slice(0, 3).map((s) => safe(s, 50)).join(", ")}`);
+  if (unreadable.length) odd.push(`${unreadable.length} file${pl(unreadable.length)} that should be text but hold binary data or an unusual encoding, not read: ${unreadable.slice(0, 3).map((s) => safe(s, 50)).join(", ")}`);
+  if (hits.huge.length) odd.push(`${hits.huge.length} line${pl(hits.huge.length)} over ${LIMITS.lineScan} characters (read in pieces, but padding like this can hide something): ${hits.huge.slice(0, 3).join(", ")}`);
+  if (hits.long.length) odd.push(`${hits.long.length} code line${pl(hits.long.length)} over 2000 characters (possible minified or obfuscated code): ${hits.long.slice(0, 3).join(", ")}`);
+  if (hits.injection.length) odd.push(`${hits.injection.length} instruction${pl(hits.injection.length)} in markdown that ask a model to act against the user: ${hits.injection.slice(0, 3).join(", ")}`);
   if (truncated) odd.push(`More than ${LIMITS.files} files; only the first ${LIMITS.files} were read`);
   add("odd", "Binaries, hidden instructions, obfuscation", odd.length ? "flag" : "pass", odd.length ? odd : ["None found."]);
   if (bytes > LIMITS.repoBytes) add("size", "Size", "fail", [`Repository is over ${LIMITS.repoBytes / 1e6} MB; not scanned in full.`]);
