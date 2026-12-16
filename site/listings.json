@@ -185,20 +185,20 @@
     "kind": "mcp",
     "source": "recommended",
     "added": "2026-11-17",
-    "commit": "15c8e33353546148acc2d8bd784551cf3905d1e2",
-    "checks": "checks-flagged",
     "tags": [
       "database",
       "postgres",
       "sql"
     ],
+    "commit": "03c9b31684c178dff0a4139811626411083cebf6",
+    "checks": "checks-flagged",
     "found": {
-      "files": 66,
+      "files": 79,
       "checks": [
         {
           "id": "shape",
-          "status": "flag",
-          "note": "No plugin manifest, SKILL.md, .mcp.json or agent rules file found. A person needs to check what this is."
+          "status": "pass",
+          "note": ""
         },
         {
           "id": "licence",
@@ -218,12 +218,12 @@
         {
           "id": "network",
           "status": "flag",
-          "note": "2 line s in code that look like network access:"
+          "note": "8 lines in code that look like network access:"
         },
         {
           "id": "exec",
-          "status": "pass",
-          "note": ""
+          "status": "flag",
+          "note": "5 lines in code:"
         },
         {
           "id": "instructions",
@@ -236,7 +236,8 @@
           "note": ""
         }
       ]
-    }
+    },
+    "read": "2026-12-16"
   },
   {
     "name": "Supabase MCP",
