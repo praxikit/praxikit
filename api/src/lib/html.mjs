@@ -12,6 +12,18 @@ const APP_CSS = `
 .app .note{background:var(--warn-bg);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);padding:var(--s3) var(--s4);margin:var(--s4) 0;border-radius:var(--radius-sm)}
 .app .ok{background:var(--card);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);padding:var(--s3) var(--s4);margin:var(--s4) 0;border-radius:var(--radius-sm)}
 .app .btn,.app button{font:inherit;font-size: var(--fs-sm);min-height:var(--control);padding:0 var(--s4);border-radius:var(--radius-sm);display:inline-flex;align-items:center;justify-content:center;font-weight:600;border:1px solid var(--accent);background:var(--accent);color:var(--accent-fg);text-decoration:none;cursor:pointer}
+.app button code,.app .btn code{background:transparent;color:inherit;padding:0;margin-left:.35em}
+.progress{margin:var(--s4) 0;padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--card)}
+.progress h2{font-size:var(--fs-md);margin:0 0 var(--s2)}
+.progress ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
+.progress li{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);align-items:center}
+.progress .p-text{color:var(--muted)}
+.progress .p-failed .p-text{color:var(--bad)}
+.progress .steps{display:inline-flex;gap:4px}
+@media (min-width:720px){.progress li{display:grid;grid-template-columns:4.5rem minmax(0,13rem) 6.5rem minmax(0,1fr) auto;gap:var(--s3)}}
+.progress .steps i{width:22px;height:6px;border-radius:3px;background:var(--line)}
+.progress .steps i.done{background:var(--accent)}
+.progress .steps i.now{background:var(--accent);opacity:.55}
 .app button.ghost,.app .btn.ghost{background:transparent;color:var(--accent)}
 .app button.ghost:hover,.app .btn.ghost:hover{background:var(--accent-bg);filter:none}
 .app .btn.ghost{border:0;box-shadow:inset 0 0 0 2px var(--accent)}
@@ -171,9 +183,15 @@ const REMOVE_OPTIONS = [["malicious", "Malicious"], ["secret", "Exposed secret"]
 
 /** The live listings, each with an edit form and a remove form. Everything shown is escaped. */
 /** Listings whose repository changed after they were read. A maintainer reads what changed, then updates one at a time; quiet changes update by themselves. */
-export function updatesPage({ session, rows, quiet, error, flash, canPublish }) {
+/** Where recent changes are: a short list with four steps each. The only link is to the run on GitHub. */
+export const progressPanel = (runs = []) => runs.length ? `<section class="progress" aria-live="polite"><h2>Recent changes</h2><ul>${runs.map((r) => `<li class="p-${esc(r.state)}"><strong>${esc(r.verb)}</strong> <span>${esc(String(r.target).replace("https://github.com/", ""))}</span> <span class="steps" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<i class="${i < r.step || (i === r.step && r.state === "done") ? "done" : i === r.step ? "now" : ""}"></i>`).join("")}</span> <span class="p-text">${esc(r.text)}</span> <a href="${esc(r.url)}" rel="noopener noreferrer">Details</a></li>`).join("")}</ul></section>` : "";
+/** Reloads the page in a few seconds (and drops the one-time message from the address) while a change is still running. */
+export const withRefresh = (html, path, secs = 8) => String(html).replace("</head>", `<meta http-equiv="refresh" content="${secs};url=${path}"></head>`);
+
+export function updatesPage({ session, rows, quiet, error, flash, canPublish, runs = [] }) {
+  const busy = new Set(runs.filter((r) => r.verb === "Update" && (r.state === "waiting" || r.state === "working" || r.state === "deploying")).map((r) => r.target));
   const row = (r) => `<li class="update"><div><strong>${esc(r.name)}</strong> <span class="muted">${esc(r.kind)} · read at <code>${esc(r.commit.slice(0, 7))}</code>${r.latest ? ` · newest <code>${esc(r.latest.slice(0, 7))}</code>` : ""}</span></div>
-${r.latest ? `<p><a href="${esc(r.url)}/compare/${esc(r.commit)}...${esc(r.latest)}" rel="noopener noreferrer">Read what changed on GitHub</a></p>
+${busy.has(r.url) ? '<p class="muted">Update in progress. Its steps are in the list above.</p>' : r.latest ? `<p><a href="${esc(r.url)}/compare/${esc(r.commit)}...${esc(r.latest)}" rel="noopener noreferrer">Read what changed on GitHub</a></p>
 <form method="post" action="/admin/updates/refresh"><input type="hidden" name="url" value="${esc(r.url)}"><input type="hidden" name="commit" value="${esc(r.latest)}">
 <label class="check"><input type="checkbox" name="read" value="yes" required> I read what changed since <code>${esc(r.commit.slice(0, 7))}</code>, including the files that run code</label>
 <p><button type="submit"${canPublish ? "" : " disabled"}>Update to <code>${esc(r.latest.slice(0, 7))}</code></button></p></form>` : '<p class="muted">The newest commit could not be read just now. Try again in a minute.</p>'}</li>`;
@@ -181,13 +199,14 @@ ${r.latest ? `<p><a href="${esc(r.url)}/compare/${esc(r.commit)}...${esc(r.lates
 <h1>Updates</h1>
 <nav class="adm-tabs" aria-label="Maintainer areas"><a href="/admin">Submissions</a><a href="/admin/updates" aria-current="page">Updates${rows.length ? ` <span class="n">${rows.length}</span>` : ""}</a><a href="/admin/listings">Live listings</a></nav>
 ${flash ? `<p class="ok">${esc(flash)}</p>` : ""}${error ? `<p class="note">${esc(error)}</p>` : ""}
+${progressPanel(runs)}
 <p class="muted">Kits whose repository changed in files that run code (hooks, plugin or MCP configuration, install scripts, manifests that change scripts). Read the changes on GitHub, tick the box, and update: the listing keeps its wording and records the new commit, a fresh check and today's date. Needs a sign-in from the last 30 minutes.</p>
 ${rows.length ? `<ul class="updates">${rows.map(row).join("")}</ul>` : "<p>Nothing needs reading right now.</p>"}
 <h2>Quiet changes</h2>
 <p class="muted">${quiet ? `${Number(quiet)} listed kit${quiet === 1 ? " has" : "s have"} newer commits that touch nothing that runs code. When the automatic check is clean, the daily job moves them to the newest commit and the page says only the scan read it.` : "No kit has quiet changes waiting."}</p>`);
 }
 
-export function listingsPage({ session, listings, error, flash, canPublish }) {
+export function listingsPage({ session, listings, error, flash, canPublish, runs = [] }) {
   const item = (l) => `<details class="listing"><summary><strong>${esc(l.name)}</strong> <span class="muted">${esc(l.kind)} · ${l.pick ? "my pick" : esc(l.source)} · ${esc(l.checks)}</span></summary>
 <p class="muted"><a href="${esc(l.url)}" rel="noopener noreferrer">${esc(l.url)}</a> · reviewed at <code>${esc(l.commit.slice(0, 7))}</code>. What was reviewed does not change here; to change that, run the checks again from a new submission.</p>
 <form method="post" action="/admin/listings/edit"><input type="hidden" name="url" value="${esc(l.url)}">
@@ -206,6 +225,7 @@ export function listingsPage({ session, listings, error, flash, canPublish }) {
 <p class="muted"><a href="/admin">Back to the admin</a>. These are the kits on the public site now. Edits and removals run as jobs on GitHub, are recorded in the repository's history, and need a sign-in from the last 30 minutes.</p>
 ${flash ? `<p class="ok">${esc(flash)}</p>` : ""}${error ? `<p class="note">${esc(error)}</p>` : ""}
 ${canPublish ? "" : '<p class="note">Publishing is not connected, so changes are switched off.</p>'}
+${progressPanel(runs)}
 ${listings.length ? listings.map(item).join("") : error ? "" : '<p class="muted">Nothing is listed yet.</p>'}`);
 }
 
@@ -223,15 +243,15 @@ export const FLASH = {
   direct: "Saved, and since you are a maintainer it is being published now (after the usual scan).",
   needscan: "Run the full checks first. Approving is only possible after they have run and found nothing that blocks it.",
   moved: "The repository has new commits since you were shown it. This page now shows the newest commit: read that one, then approve again.",
-  updating: "Update started. The job scans the newest commit and the site redeploys; this list changes in a minute or two.",
+  updating: "Update started. Its progress is shown below and this page refreshes by itself.",
   movedupdate: "The repository moved again since you were shown it. The list now shows the newest commit: read what changed, then update.",
   needread: "Tick the box to confirm you have opened and read the full report: this one has things to look at.",
   scanning: "The checks are already running. Reload in a minute.",
   scanstarted: "The full checks have started on GitHub. Reload in a minute or two.",
   scanfail: "GitHub would not start the check job. Try again.",
   reopened: "Back in review. Run the full checks and read them before approving.",
-  edited: "Saved. The edit is being applied and the site redeploys; this page shows the change in a minute or two.",
-  removed: "Removal started. It is logged publicly in the removal log and the site redeploys; this page updates in a minute or two.",
+  edited: "Saved. The edit is being applied; its progress is shown below and this page refreshes by itself.",
+  removed: "Removal started. It is logged publicly in the removal log; its progress is shown below and this page refreshes by itself.",
   badedit: "Check the fields: a name up to 80 characters, card text up to 400, and a note of up to 200 characters if it is a pick.",
   badremove: "Pick a reason from the list, tick the confirmation, and keep the note under 160 characters.",
   gone: "That repository is not in the live listings (it may have just been removed).",

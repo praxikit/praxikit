@@ -1,4 +1,5 @@
 name: add-listing
+run-name: "add ${{ inputs.url }}"
 # Owner only: add a kit to the catalogue directly, with no approval step.
 # Running a workflow needs write access to the repository. The repository is still read and checked
 # first, and the entry is pinned to the commit that was read.

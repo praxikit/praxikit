@@ -18,13 +18,13 @@ import { authorizeUrl, exchangeCode, getUser, decideRole, decideRoleByLogin } fr
 import { parseRepo, fetchRepoInfo, isAuthor, alreadyListed, fetchListings, precheck, UserError, latestCommit } from "./lib/repo.mjs";
 import { storeFor } from "./lib/store.mjs";
 import { parseTags } from "./lib/tags.mjs";
-import { dispatchApprove, dispatchEdit, dispatchRemove, dispatchUpdate, dispatchScan, syncPublishing, syncScans, publishingConfigured } from "./lib/publish.mjs";
+import { dispatchApprove, dispatchEdit, dispatchRemove, dispatchUpdate, dispatchScan, syncPublishing, syncScans, publishingConfigured, changeRuns, inFlight } from "./lib/publish.mjs";
 import { notifyOwner, rememberContext } from "./lib/notify.mjs";
 import { COMMUNITY, cleanNote, notesAdminPage } from "./lib/community.mjs";
 import { REQUESTS, cleanRequest, FLASH_REQUESTS, requestsPage, requestsAdminPage } from "./lib/requests.mjs";
 import { boardFor, contributionsFor, contributorsPage, contributorProfilePage } from "./lib/contributors.mjs";
 import { cleanItem, cleanLabel, fetchCatalogue, LIMITS, FLASH_ACCOUNT, savePage, collectionPage, profilePage, settingsPage } from "./lib/account.mjs";
-import { CSS, setShell, signInPage, messagePage, listingsPage, updatesPage, adminPage, submitPage, minePage, detailPage, FLASH } from "./lib/html.mjs";
+import { CSS, setShell, signInPage, messagePage, listingsPage, updatesPage, withRefresh, adminPage, submitPage, minePage, detailPage, FLASH } from "./lib/html.mjs";
 
 const SESSION_COOKIE = "__Host-praxikit-session";
 const STATE_COOKIE = "__Host-praxikit-state";
@@ -793,7 +793,8 @@ async function route(request, env) {
       quiet = live.filter((l) => drift[l.url] === "newer").length;
       rows = await Promise.all(need.map(async (l) => ({ ...l, latest: await latestCommit(env, parseRepo(l.url)) })));
     } catch (e) { error = e instanceof UserError ? e.message : "The updates could not be loaded."; }
-    return send(updatesPage({ session: s, rows, quiet, error, flash: flashOf(url), canPublish: publishingConfigured(env) }));
+    const runs = await changeRuns(env), html = updatesPage({ session: s, rows, quiet, error, flash: flashOf(url), canPublish: publishingConfigured(env), runs });
+    return send(runs.some(inFlight) ? withRefresh(html, "/admin/updates") : html);
   }
   if (path === "/admin/updates/refresh" && method === "POST") return updateRoute(request, env, await sessionOf(request, env));
 
@@ -803,7 +804,8 @@ async function route(request, env) {
     if (s.role !== "admin") return send(messagePage("No access", "Only maintainers can manage listings.", false), { status: 403 });
     let listings = [], error = "";
     try { listings = await fetchListings(env); } catch (e) { error = e instanceof UserError ? e.message : "The listings could not be loaded."; }
-    return send(listingsPage({ session: s, listings, error, flash: flashOf(url), canPublish: publishingConfigured(env) }));
+    const runs = await changeRuns(env), html = listingsPage({ session: s, listings, error, flash: flashOf(url), canPublish: publishingConfigured(env), runs });
+    return send(runs.some(inFlight) ? withRefresh(html, "/admin/listings") : html);
   }
   if ((path === "/admin/listings/edit" || path === "/admin/listings/remove") && method === "POST") return listingRoute(request, env, await sessionOf(request, env), path.endsWith("edit") ? "edit" : "remove");
 

@@ -144,3 +144,43 @@ export async function syncScans(env, store) {
   }
   return changed;
 }
+
+// ---------- progress of a change ----------
+const CHANGE_FILES = { "update-listing.yml": "Update", "edit-listing.yml": "Edit", "remove-listing.yml": "Remove", "add-listing.yml": "Add", "approve-submission.yml": "Approve" };
+const TITLE = /^(update|edit|remove|add) (https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)$|^(approve) (#\d{1,9})$/;
+
+/**
+ * Where one run is, in plain words. step 0 waiting, 1 working, 2 the site redeploying, 3 done. `deploys` are the deploy runs.
+ * A change that finished is only "done" once the redeploy that follows it has finished too.
+ */
+export function stageOf(run, deploys, now = Date.now()) {
+  const started = Date.parse(run.created_at) || 0, ended = Date.parse(run.updated_at) || now;
+  if (run.status === "queued" || run.status === "waiting" || run.status === "pending") return { state: "waiting", step: 0, text: "Waiting for GitHub to start the job." };
+  if (run.status !== "completed") return { state: "working", step: 1, text: "Scanning the repository and writing the change." };
+  if (run.conclusion !== "success") return { state: "failed", step: 1, text: run.conclusion === "cancelled" ? "Cancelled. Nothing was changed." : "Did not finish, so nothing was changed. Open the details for the reason." };
+  const next = deploys.filter((d) => (Date.parse(d.created_at) || 0) >= started).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))[0];
+  if (!next) return now - ended < 3 * 60_000 ? { state: "deploying", step: 2, text: "Saved. Waiting for the site to redeploy." } : { state: "done", step: 3, text: "Finished. The site redeploys by itself when a change needs it." };
+  if (next.status !== "completed") return { state: "deploying", step: 2, text: "Saved. The site is redeploying." };
+  return next.conclusion === "success" ? { state: "done", step: 3, text: "Done. The change is live on the site." } : { state: "failed", step: 2, text: "Saved, but the site redeploy failed. Open the details." };
+}
+
+/** Recent listing changes and where each one is, newest first. Empty when GitHub cannot be read. */
+export async function changeRuns(env, now = Date.now()) {
+  if (!publishingConfigured(env)) return [];
+  try {
+    const r = await fetch(`${API}/repos/${env.REPO}/actions/runs?per_page=60`, { headers: hdr(env.GITHUB_DISPATCH_TOKEN) });
+    if (!r.ok) return [];
+    const runs = (await r.json()).workflow_runs ?? [];
+    const file = (x) => /([a-z-]+\.yml)\b/.exec(String(x.path ?? ""))?.[1] ?? "";
+    const deploys = runs.filter((x) => file(x) === "deploy.yml");
+    const out = [];
+    for (const x of runs) {
+      const verb = CHANGE_FILES[file(x)], m = TITLE.exec(String(x.display_title ?? ""));
+      if (!verb || !m || !Number.isInteger(x.id)) continue;
+      if (now - (Date.parse(x.created_at) || 0) > 6 * 3600_000) continue;
+      out.push({ verb, target: m[2] ?? m[4], url: `https://github.com/${env.REPO}/actions/runs/${x.id}`, createdAt: Date.parse(x.created_at) || 0, ...stageOf(x, deploys, now) });
+    }
+    return out.sort((a, b) => b.createdAt - a.createdAt).slice(0, 6);
+  } catch { return []; }
+}
+export const inFlight = (r) => r.state === "waiting" || r.state === "working" || r.state === "deploying";

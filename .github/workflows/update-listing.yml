@@ -1,4 +1,5 @@
 name: update-listing
+run-name: "update ${{ inputs.url }}"
 # A maintainer read what changed in a listed repository and updated its listing to the newest commit (started from the admin Updates page, or by hand).
 # The repository is scanned again at that commit; the listing keeps its wording, and records the new commit, the new check results and the date.
 on:
