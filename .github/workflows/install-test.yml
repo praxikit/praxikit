@@ -1,0 +1,32 @@
+name: install-test
+# Installs each of our own kits the way its page says, in an empty folder with an empty Claude Code config, and checks what arrives.
+# Runs when a kit, the marketplace file or the test itself changes, weekly (a new Claude Code release can break an install that passed last week), and by hand.
+on:
+  pull_request:
+    paths: ["kits/**", ".claude-plugin/**", "scripts/install-test*.mjs", ".github/workflows/install-test.yml"]
+  push:
+    branches: [main]
+    paths: ["kits/**", ".claude-plugin/**", "scripts/install-test*.mjs", ".github/workflows/install-test.yml"]
+  schedule:
+    - cron: "37 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      # a pinned version, so a new release cannot change the result by itself; raise it on purpose
+      - name: Install the Claude Code command (pinned)
+        run: npm install --global @anthropic-ai/claude-code@2.1.334
+      - name: Step reader
+        run: node scripts/install-test.test.mjs
+      - name: Install every kit from an empty folder
+        run: node scripts/install-test.mjs

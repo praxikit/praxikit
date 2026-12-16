@@ -269,3 +269,14 @@ Clicking Update, Save changes or Remove used to show one banner and nothing afte
 
 ## 2026-12-16 - Kit-files check in the candidate finder (branch `candidate-kit-check`)
 A repository now gets a card only if its file tree holds kit files (a plugin manifest, SKILL.md, an MCP config, agent or hook files, rules or command files), checked with one API call per ranked candidate and nothing downloaded. The kind comes from the files when the topics disagree, and the card says which files were found and how many of the repository's files they are. Run against the 24 cards already open: one holds no kit files (TrendRadar), and three were typed wrongly (wshobson/agents is a plugin, gemini-cli and career-ops show different kinds from their cards). Most of the rest are applications that ship skills of their own, so the check is a floor, not a way to tell an app from a kit: kit files were between 0.1% and 37% of the files, and no share cut the apps from the real kits cleanly, so the card shows the number and the maintainer decides.
+
+### 2026-12-16 — Phase 6: clean-install tests for our own kits
+- Built `scripts/install-test.mjs` and the `install-test` workflow. For each kit in `kits/` it runs every `installBy` step in an empty folder with its own empty Claude Code config (`CLAUDE_CONFIG_DIR`): the marketplace is this checkout, the plugin is installed with the `claude plugin` command, and it checks the plugin is enabled at the version in `kit.json`, every hook script it names is there, and the SessionStart hook runs clean in an empty project. A `curl -o` step is mapped to the same file in the checkout and must arrive intact. A step the test does not know fails, so a new kind of step cannot ship untested. The workflow runs on kit, marketplace or test changes, weekly, and by hand, with the Claude Code command pinned (2.1.334).
+- Checked by breaking it: a wrong version in `pitch-panel/kit.json` fails the install test with the mismatch named. Your real config is not touched.
+- Not covered: Cursor and Codex are only file downloads, so the test proves the file arrives, not that the tool then follows it; third-party kits are not installed by us.
+- Checks run:
+  ```
+  node scripts/install-test.mjs -> ok: 2 kit(s) install cleanly
+  node scripts/install-test.test.mjs -> ok
+  actionlint .github/workflows/*.yml -> exit 0
+  ```
