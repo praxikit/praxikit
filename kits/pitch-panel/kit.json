@@ -3,7 +3,7 @@
   "kind": "skill",
   "collections": ["Planning"],
   "tags": ["startup", "idea-validation", "pre-mortem", "business"],
-  "version": "0.2.1",
+  "version": "0.2.2",
   "promise": "Put a startup idea in front of six seats (CTO, CMO, COO, PM, CFO, devil's advocate), then get a verdict and one cheap test.",
   "install": [
     "/plugin marketplace add praxikit/praxikit",

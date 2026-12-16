@@ -313,3 +313,13 @@ A repository now gets a card only if its file tree holds kit files (a plugin man
   node site/install-links.test.mjs -> ok
   node site/test.mjs, a11y, behaviour, links (4,290 links, 158 pages), edge -> ok
   ```
+
+### 2026-12-16 — Phase 6: INSTALLED.md for our own kits (keel 0.8.1, pitch-panel 0.2.2)
+- Each plugin now ships `INSTALLED.md`: what it adds (skills, agents), what runs by itself (each hook and when), what it reads, writes and sends, and how to remove it. `scripts/gen-installed.mjs` writes it from `kit.json`'s `access` and the plugin's own files; it holds no date or commit, so it only changes when the kit does. CI runs `--check` (a stale or missing file fails) and the version-bump rule applies, which is why keel is 0.8.1 and pitch-panel 0.2.2.
+- The install test installs each plugin from an empty config and rebuilds the list from the folder that was installed: it must equal the shipped file. Checked by breaking it: one added line fails both the install test and `--check`.
+- Said plainly in the file: the skills, agents and hooks are read from the files; the reads, writes and network lines are the author's and not checked by a tool. The kit page links to the file.
+- Phase 6 is complete. Tags and releases for keel-v0.8.1 and pitch-panel-v0.2.2 are for the owner to ask for.
+- Checks run:
+  ```
+  node scripts/gen-installed.test.mjs, scripts/install-test.mjs, scripts/check-kits.mjs --base origin/main -> ok
+  ```

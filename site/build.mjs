@@ -1253,6 +1253,7 @@ ${howtoSection(l).replace(/<p class="muted"><a href="[^"]*">Short install page<\
 function accessBlock(k) {
   const parts = [];
   if (k.hooks?.length) parts.push(`<h3>Runs automatically</h3><ul class="access">${k.hooks.map((h) => `<li><code>${esc(h.event)}</code>${h.matcher ? ` on <code>${esc(h.matcher)}</code>` : ""} runs <code>${esc(h.script)}</code></li>`).join("")}</ul><p class="muted">Listed from the kit's <code>hooks.json</code>, so it matches what is installed.</p>`);
+  if (k.kind === "plugin" || existsSync(join(ROOT, "kits", k.name, "plugin", "INSTALLED.md"))) parts.push(`<p class="muted">The same list, with what it adds and how to remove it, ships inside the plugin as <a href="${esc(REPO)}/blob/main/kits/${esc(k.name)}/plugin/INSTALLED.md" rel="noopener noreferrer"><code>INSTALLED.md</code></a>, and the install test checks it against what actually installs.</p>`);
   if (k.access) {
     parts.push(`<h3>Reads</h3><ul class="access">${k.access.reads.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`);
     parts.push(`<h3>Writes</h3><ul class="access">${k.access.writes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`);

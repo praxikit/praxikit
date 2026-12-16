@@ -1,5 +1,8 @@
 # Changelog — keel
 
+## 0.8.1 — 2026-12-16
+- New: `INSTALLED.md` ships inside the plugin: what it adds, what runs by itself, what it reads and writes, and how to remove it. Generated from the manifest and the files, and checked in CI against what actually installs.
+
 ## 0.8.0 — 2026-12-16
 Models by role, and cost tips where the money goes.
 - New: `/keel:init` and `scripts/init.mjs`. Choose the lead (opus or fable: plans, critiques, decides), the worker (sonnet or opus: builds and reviews from a brief) and the scout (haiku or sonnet: looks things up) once per project, from a preset (`balanced`, `quality`, `frugal`) or by hand. The script checks the combination (the lead at least as capable as the worker, the worker as the scout), shows each model's list price, and writes `roles`, `models`, `ladder` and `tiers` to `.keel/config.json` without touching your budget, defaults, prices or limits. `/keel:route` and the sub-agent tiers read them. Keel cannot change the model of the session you type in; init says which `/model` fits each role.
