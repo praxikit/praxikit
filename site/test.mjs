@@ -52,7 +52,7 @@ const htmlFiles = walk(out).filter((f) => f.endsWith(".html"));
 }
 
 
-must(htmlFiles.length === 28, `expected 23 earlier pages plus the removal log and two more listings = 28 html files, got ${htmlFiles.length}`);
+must(htmlFiles.length === 37, `expected 28 earlier pages plus 9 short install pages (one per kit and listing) = 37 html files, got ${htmlFiles.length}`);
 {
   // the stylesheet: five source files, assembled into three cascade layers (the app adds a fourth); only the generated cover colours sit outside a layer
   const css = readFileSync(join(out, "style.css"), "utf8"), rows = css.split(String.fromCharCode(10));
