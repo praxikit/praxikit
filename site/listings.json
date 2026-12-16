@@ -7,10 +7,56 @@
     "kind": "mcp",
     "source": "recommended",
     "added": "2026-11-15",
-    "commit": "78eca85361efb545a4c0f59b6140aef0721c5412",
-    "checks": "checks-flagged",
     "pick": true,
-    "note": "I use it to check a website's design and behaviour while I am building it."
+    "note": "I use it to check a website's design and behaviour while I am building it.",
+    "commit": "5b6f4fc2ab044b3029b0910bb187e1b2f34241d7",
+    "checks": "checks-flagged",
+    "found": {
+      "files": 45,
+      "checks": [
+        {
+          "id": "shape",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "id": "licence",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "id": "secrets",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "id": "autorun",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "id": "network",
+          "status": "flag",
+          "note": "4 lines in code that look like network access:"
+        },
+        {
+          "id": "exec",
+          "status": "flag",
+          "note": "10 lines in code:"
+        },
+        {
+          "id": "instructions",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "id": "odd",
+          "status": "pass",
+          "note": ""
+        }
+      ]
+    },
+    "read": "2026-12-16"
   },
   {
     "name": "marketingskills",
