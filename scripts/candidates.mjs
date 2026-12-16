@@ -49,12 +49,12 @@ export function classify(repo, foundBy = "") {
 }
 
 /** Why a repository is not offered, or "" when it is. `seen` is a Set of lowercase owner/repo keys already listed or already carded. */
-export function skipReason(repo, { now = Date.now(), minStars = 100, seen = new Set(), maxAgeDays = 365, maxKb = 100000 } = {}) {
+export function skipReason(repo, { now = Date.now(), minStars = 100, seen = new Set(), maxAgeDays = 365, maxKb = 2000000 } = {}) {
   if (!repo || typeof repo.html_url !== "string" || !GITHUB_REPO.test(repo.html_url)) return "not a GitHub repository link";
   if (seen.has(keyOf(repo.html_url))) return "already listed or already carded";
   if (repo.private || repo.disabled) return "private or disabled";
   if (repo.archived) return "archived";
-  if ((repo.size ?? 0) > maxKb) return "too large to scan (usually an app, not a kit)";
+  if ((repo.size ?? 0) > maxKb) return "absurdly large (over 2 GB of history)";
   if (repo.fork) return "a fork";
   const lic = repo.license?.spdx_id;
   if (!lic || lic === "NOASSERTION") return "no licence";

@@ -18,7 +18,9 @@ import { join, extname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const MARKER = "<!-- praxikit-submission-check -->";
-const LIMITS = { files: 3000, fileBytes: 1_000_000, lineScan: 20_000, repoBytes: 100_000_000, repoKb: 100_000, shown: 4, comment: 60_000 };
+// repoKb is only a sanity bound on what GitHub says the whole history weighs (the clone is shallow and the checkout is what is read);
+// repoBytes is the size of what was read, above which the report says so and a person must look.
+export const LIMITS = { files: 3000, fileBytes: 1_000_000, lineScan: 20_000, repoBytes: 100_000_000, repoKb: 2_000_000, shown: 4, comment: 60_000 };
 
 // ---------- untrusted text ----------
 /**
@@ -73,7 +75,7 @@ export function cloneRepo(url, dest) {
   const env = gitEnv();
   execFileSync("git", ["-c", "core.symlinks=false", "-c", "protocol.allow=never", "-c", "protocol.https.allow=always", "-c", `core.hooksPath=${devNull}`, "-c", "submodule.recurse=false",
     "clone", "--depth", "1", "--no-tags", "--single-branch", "--filter=blob:limit=2m", "--no-recurse-submodules", url, dest],
-  { env, timeout: 120_000, stdio: ["ignore", "ignore", "pipe"] });
+  { env, timeout: 300_000, stdio: ["ignore", "ignore", "pipe"] });
   return execFileSync("git", ["-C", dest, "rev-parse", "HEAD"], { encoding: "utf8", env }).trim();
 }
 
@@ -282,7 +284,7 @@ export function scanDir(root, declared = "") {
   if (hits.injection.length) odd.push(`${hits.injection.length} instruction${pl(hits.injection.length)} in markdown that ask a model to act against the user: ${hits.injection.slice(0, 3).join(", ")}`);
   if (truncated) odd.push(`More than ${LIMITS.files} files; only the first ${LIMITS.files} were read`);
   add("odd", "Binaries, hidden instructions, obfuscation", odd.length ? "flag" : "pass", odd.length ? odd : ["None found."]);
-  if (bytes > LIMITS.repoBytes) add("size", "Size", "fail", [`Repository is over ${LIMITS.repoBytes / 1e6} MB; not scanned in full.`]);
+  if (bytes > LIMITS.repoBytes) add("size", "Size", "flag", [`Large repository: ${Math.round(bytes / 1e6)} MB in the files read, over ${LIMITS.repoBytes / 1e6} MB. ${truncated ? `Only the first ${LIMITS.files} files were read, so ` : ""}a person must look at what was not read.`]);
   return R;
 }
 

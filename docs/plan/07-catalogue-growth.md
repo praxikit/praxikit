@@ -7,7 +7,7 @@
 2. **Scanned, not yet read** (later, needs an owner decision and a wording change on About): shown only behind a toggle, never with the read mark. Built after about 100 read kits, fed by the same finder.
 
 ## How candidates are found (built)
-- `find-candidates.yml` runs weekly (Monday) or by hand: GitHub topic searches per kind, filtered (licence, not archived, not a fork, pushed within a year, 100+ stars, under 100 MB), ranked (stars and forks on a log scale, recent work a little), then balanced by kind (MCP 40%, skills 25%, plugins 20%, agents, hooks, templates 5% each; a gap is filled by the best that remain).
+- `find-candidates.yml` runs weekly (Monday) or by hand: GitHub topic searches per kind, filtered (licence, not archived, not a fork, pushed within a year, 100+ stars, any size up to 2 GB of history; only the first 3000 files are read, and the report says so), ranked (stars and forks on a log scale, recent work a little), then balanced by kind (MCP 40%, skills 25%, plugins 20%, agents, hooks, templates 5% each; a gap is filled by the best that remain).
 - Each pick is read with the same read-only scanner a listing uses and becomes one issue labelled `candidate`: a card short enough for a phone, with stars, licence, recency, the four "what it can touch" lines and the lines to look at. Nothing is run or installed.
 - Already listed, or already carded (open or closed), is never offered again.
 - Popularity ranks what is read first. It never replaces the scan or the read, and star counts can be bought, so a huge number is a reason to look, not to trust.
