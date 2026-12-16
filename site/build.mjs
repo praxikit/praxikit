@@ -18,6 +18,7 @@ import { join, dirname } from "node:path";
 import { deflateSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { AGENTS, agentPrompt, collectionPrompt } from "./install-prompt.mjs";
+import { ogCard } from "./og.mjs";
 import { validateListing, validMetric, healthScore, isNew, fmtStars } from "./listings.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -735,7 +736,7 @@ const SITE_JS = `
 })();
 `;
 
-const page = ({ title, depth, body, description, canonical, home = false, current = "", head = "", abs = false, ld = null }) => {
+const page = ({ title, depth, body, description, canonical, home = false, current = "", head = "", abs = false, ld = null, image = "", imageAlt = "" }) => {
   const cur = (id) => (id === current ? ' aria-current="page"' : "");
   const up = abs ? "/" : depth ? "../".repeat(depth) : "./";
   return `<!doctype html>
@@ -751,11 +752,11 @@ const page = ({ title, depth, body, description, canonical, home = false, curren
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Praxikit">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:image" content="${esc(HOME_URL)}og.png">
+<meta property="og:image" content="${esc(HOME_URL)}${esc(image || "og.png")}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Praxikit mark: six teal blocks forming a P, with one amber block set apart.">
-<meta name="twitter:image" content="${esc(HOME_URL)}og.png">
+<meta property="og:image:alt" content="${esc(imageAlt || "The Praxikit mark: six teal blocks forming a P, with one amber block set apart.")}">
+<meta name="twitter:image" content="${esc(HOME_URL)}${esc(image || "og.png")}">
 ${canonical ? `<meta property="og:url" content="${esc(canonical)}">\n` : ""}<meta name="theme-color" content="#f1f0fa" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f0d20" media="(prefers-color-scheme: dark)">
 ${ld ? `<script type="application/ld+json">${jsonLd(ld)}</script>\n` : ""}
@@ -781,7 +782,7 @@ ${head}
 <main id="main">
 ${body}
 </main>
-<footer class="foot"><div class="wrap foot-in"><div><strong>Praxikit</strong><p>A catalogue of kits for AI coding agents.<br>Free, open source, MIT licence.</p><p class="credit">© ${esc(TODAY.slice(0, 4))} Praxikit. Built with <svg class="heart" viewBox="0 0 24 24" width="14" height="14" role="img" aria-label="love"><path d="M12 20.5C7 17 3 13.6 3 9.4 3 6.8 5 5 7.3 5c1.7 0 3.5 1 4.7 2.9C13.2 6 15 5 16.7 5 19 5 21 6.8 21 9.4c0 4.2-4 7.6-9 11.1z" fill="currentColor"/></svg> by <a href="https://github.com/royal-programmer" rel="noopener noreferrer">royal-programmer</a> (Ratul Roy)</p></div><div class="foot-links"><a href="${esc(REPO)}" rel="noopener noreferrer">Source</a><a href="${up}about/">About</a>${APP ? `<a href="${esc(APP)}/contributors">Contributors</a>` : ""}<a href="${up}policy/">Policy</a><a href="${up}feed.xml">Release feed</a><a href="${up}versions.json">versions.json</a><a href="${up}submit/">Submit a kit</a><a href="${up}privacy/">Privacy</a><button type="button" class="linklike" id="keys-open" aria-expanded="false" aria-controls="keys">Keyboard shortcuts</button></div></div></footer>
+<footer class="foot"><div class="wrap foot-in"><div><strong>Praxikit</strong><p>A catalogue of kits for AI coding agents.<br>Free, open source, MIT licence.</p><p class="credit">© ${esc(TODAY.slice(0, 4))} Praxikit. Built with <svg class="heart" viewBox="0 0 24 24" width="14" height="14" role="img" aria-label="love"><path d="M12 20.5C7 17 3 13.6 3 9.4 3 6.8 5 5 7.3 5c1.7 0 3.5 1 4.7 2.9C13.2 6 15 5 16.7 5 19 5 21 6.8 21 9.4c0 4.2-4 7.6-9 11.1z" fill="currentColor"/></svg> by <a href="https://github.com/royal-programmer" rel="noopener noreferrer">royal-programmer</a> (Ratul Roy)</p></div><div class="foot-links"><a href="${esc(REPO)}" rel="noopener noreferrer">Source</a><a href="${esc(REPO)}/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contribute</a><a href="${up}about/">About</a>${APP ? `<a href="${esc(APP)}/contributors">Contributors</a>` : ""}<a href="${up}policy/">Policy</a><a href="${up}feed.xml">Release feed</a><a href="${up}versions.json">versions.json</a><a href="${up}submit/">Submit a kit</a><a href="${up}privacy/">Privacy</a><button type="button" class="linklike" id="keys-open" aria-expanded="false" aria-controls="keys">Keyboard shortcuts</button></div></div></footer>
 <div class="keys" id="keys" role="dialog" aria-labelledby="keys-h" hidden><div class="keys-in"><h2 id="keys-h">Keyboard shortcuts</h2><dl><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Search (Cmd K on a Mac)</dd><dt><kbd>/</kbd></dt><dd>Search</dd><dt><kbd>j</kbd> <kbd>k</kbd></dt><dd>Next and previous kit (or row in a list)</dd><dt><kbd>Enter</kbd></dt><dd>Open the kit in focus</dd><dt><kbd>s</kbd></dt><dd>Save the kit in focus (when signed in)</dd><dt><kbd>Ctrl</kbd> <kbd>/</kbd></dt><dd>Show or hide this list (Cmd / on a Mac)</dd><dt><kbd>?</kbd></dt><dd>Show or hide this list</dd><dt><kbd>Esc</kbd></dt><dd>Close this list</dd></dl><p><button type="button" id="keys-close">Close</button></p></div></div>
 <script src="${up}site.js?v=${hashStr(SITE_JS)}" defer data-site></script>
 </body>
@@ -859,6 +860,14 @@ function tagChips(item, up, max = MAX_CHIPS) {
   return `<ul class="taglist" aria-label="Tags">${shown.map((t) => `<li>${SLUG_OK.test(t) ? `<a class="tag" href="${up}tags/${esc(t)}/">${esc(t)}</a>` : `<span class="tag">${esc(t)}</span>`}</li>`).join("")}${all.length > shown.length ? `<li><span class="tag more" title="${esc(all.slice(max).join(", "))}">+${all.length - shown.length}</span></li>` : ""}</ul>`;
 }
 
+/** Cuts text to at most n characters at a word, with an ellipsis, so a search result or a share preview never ends mid-word. */
+const clip = (s, n) => { s = String(s ?? "").replace(/\s+/g, " ").trim(); if (s.length <= n) return s; const cut = s.slice(0, n - 1), sp = cut.lastIndexOf(" "); return (sp > n * 0.6 ? cut.slice(0, sp) : cut).replace(/[ ,.;:—-]+$/, "") + "…"; };
+const CARD_KIND = { plugin: "Plugin", skill: "Skill", agent: "Agents", hook: "Hook", mcp: "MCP server", template: "Template", adapter: "Adapter" };
+/** The share image of a kit or listing: where it is served, and the card text. The files are written once the pages are. */
+const SHARES = new Map();
+const share = (file, card, alt) => { SHARES.set(file, card); return { image: file, imageAlt: alt }; };
+const kitShare = (k) => share(`og/k-${k.name}.png`, { kicker: `${CARD_KIND[k.kind] ?? "Kit"} - built by Praxikit`, title: k.name, blurb: k.promise, foot: `v${k.version}` }, `${k.name}, a ${(CARD_KIND[k.kind] ?? "kit").toLowerCase()} built by Praxikit: ${k.promise}`);
+const listingShare = (l) => share(`og/l-${LSLUG.get(l.url)}.png`, { kicker: `${CARD_KIND[l.kind] ?? "Kit"} - listed, not endorsed`, title: l.name, blurb: l.why, foot: `Read at ${l.commit.slice(0, 7)}` }, `${l.name}, a ${(CARD_KIND[l.kind] ?? "kit").toLowerCase()} by ${l.author}, listed on Praxikit: ${l.why}`);
 const SOURCE_LABEL = { community: "submitted by its author", recommended: "suggested by someone else" };
 const CHECK_WORDS = { "no-flags-found": "automatic checks found nothing", "checks-flagged": "automatic checks flagged things a person reviewed", "checks-failed": "automatic checks failed, accepted by the admin", "needs-manual-review": "reviewed by hand" };
 
@@ -1055,7 +1064,7 @@ ${healthSection(l)}
 ${byAuthor.length ? `<section class="sec-inner"><h2>More from ${esc(l.author)}</h2><ul class="cards">${byAuthor.map((r) => card(r, "../../")).join("")}</ul></section>` : ""}
 ${related.length ? `<section class="sec-inner"><h2>Similar kits you may like</h2><ul class="cards">${related.map((r) => card(r, "../../")).join("")}</ul></section>` : ""}
 ${communityBlock(l.url)}</div>`;
-  return page({ title: `${l.name} — Praxikit`, depth: 2, body, canonical: `${HOME_URL}${lpath(l)}`, description: l.why,
+  return page({ title: `${l.name} (${(CARD_KIND[l.kind] ?? "kit").toLowerCase()}) — Praxikit`, depth: 2, body, canonical: `${HOME_URL}${lpath(l)}`, description: clip(`${l.why} By ${l.author}. Listed after a person read it at commit ${l.commit.slice(0, 7)}; not an endorsement.`, 158), ...listingShare(l),
     ld: { "@context": "https://schema.org", "@type": "SoftwareSourceCode", name: l.name, description: l.why, codeRepository: l.url, author: { "@type": "Person", name: l.author }, url: `${HOME_URL}${lpath(l)}` } });
 }
 
@@ -1163,7 +1172,7 @@ ${APP ? `<section class="wrap sec" id="home-community"><div class="home-cols"><d
 <details><summary>What do the build checks on a kit page mean?</summary><p>They are computed from the files when the site is built: the manifest is complete, the changelog matches the version, the scripts contain no network code. They show the kit is consistent with what it says about itself, not that it is safe.</p></details>
 <details><summary>What is the difference between built, picked and listed?</summary><p><strong>Built</strong> kits are made here. <strong>My picks</strong> are other people's kits the owner actually uses, with a note on how. <strong>Listed</strong> kits were submitted, scanned and read, but are not endorsed.</p></details>
 </section>`;
-  return page({ title: "Praxikit — kits for AI coding agents you can read before you trust", depth: 0, body, home: true, canonical: HOME_URL, ld: { "@context": "https://schema.org", "@graph": [{ "@type": "WebSite", name: "Praxikit", url: HOME_URL, description: "A catalogue of versioned, readable kits for AI coding agents.", potentialAction: { "@type": "SearchAction", target: `${HOME_URL}search/?q={search_term_string}`, "query-input": "required name=search_term_string" } }, { "@type": "Organization", name: "Praxikit", url: HOME_URL, logo: `${HOME_URL}logo.svg`, sameAs: [REPO] }] }, description: "A catalogue of versioned, readable kits for AI coding agents: plugins, skills, MCP configs and templates, each read by a person before it is listed." });
+  return page({ title: "Praxikit: kits for AI coding agents you can read first", depth: 0, body, home: true, canonical: HOME_URL, ld: { "@context": "https://schema.org", "@graph": [{ "@type": "WebSite", name: "Praxikit", url: HOME_URL, description: "A catalogue of versioned, readable kits for AI coding agents.", potentialAction: { "@type": "SearchAction", target: `${HOME_URL}search/?q={search_term_string}`, "query-input": "required name=search_term_string" } }, { "@type": "Organization", name: "Praxikit", url: HOME_URL, logo: `${HOME_URL}logo.svg`, sameAs: [REPO] }] }, description: "A catalogue of versioned, readable kits for AI coding agents: plugins, skills, MCP configs and templates, each read by a person before it is listed." });
 }
 
 function kitsPage(kits, group) {
@@ -1217,7 +1226,7 @@ ${form}
 function collectionPage(c, kits) {
   const list = kits.filter((k) => k.collections.includes(c));
   const body = `<div class="wrap sec page-head"><p class="crumb"><a href="../../kits/">All kits</a> / Collection</p><h1>${esc(c)}</h1><p class="lead">${plural(list.length, "kit")} in this collection.</p>${list.length ? `<section class="collect-install"><h2>Install the whole collection</h2><p class="muted">Paste this into your agent. It goes through the kits one at a time and waits for your OK on each.</p>${promptTabs(`collection-${c}`, (ag) => collectionPrompt(list.map((k) => ({ name: k.name, kind: k.kind, url: `${REPO}/tree/main/kits/${k.name}`, commit: SHA })), ag))}</section>` : ""}<ul class="cards">${list.map((k) => card(k, "../../")).join("")}</ul></div>`;
-  return page({ title: `${c} — Praxikit`, depth: 2, body, description: `Praxikit kits in the ${c} collection.` });
+  return page({ title: `${c} — Praxikit`, depth: 2, body, description: clip(`${plural(list.length, "kit")} in the ${c} collection on Praxikit${list.length ? `: ${list.slice(0, 4).map((x) => x.name).join(", ")}` : ""}. Each lists what it adds, runs, reads and writes.`, 158) });
 }
 
 function installBlock(k) {
@@ -1239,7 +1248,7 @@ function installPageOwn(k) {
   const body = `<div class="wrap sec page-head"><p class="crumb"><a href="../../kits/">All kits</a> / Install</p><h1>Install ${esc(k.name)}</h1><p class="lead">${esc(k.promise)}</p>
 <div class="panel install-page"><h2>Install</h2>${installBlock(k)}${installForBlock(k.installFor)}<h2 class="ck-title">Or ask your agent</h2><p class="muted">Paste this into your agent. It reads the source, says what it would do and waits for your OK.</p>${promptTabs(k.name, (a) => agentPrompt({ name: k.name, kind: k.kind, url: `${REPO}/tree/main/kits/${k.name}`, commit: SHA, own: true }, a))}</div>
 <p><a class="btn ghost" href="../../k/${esc(k.name)}/">What it does, what it can touch, and the changelog</a></p>${shareLine(k.name)}</div>`;
-  return page({ title: `Install ${k.name} — Praxikit`, depth: 2, body, canonical: canon, head: SHARE_HEAD(canon), description: `How to install ${k.name}, built by Praxikit: ${k.promise}` });
+  return page({ title: `Install ${k.name} — Praxikit`, depth: 2, body, canonical: canon, head: SHARE_HEAD(canon), description: clip(`How to install ${k.name}, built by Praxikit: ${k.promise}`, 158), ...kitShare(k) });
 }
 function installPageListing(l, key) {
   const canon = `${HOME_URL}${lpath(l)}`;
@@ -1247,7 +1256,7 @@ function installPageListing(l, key) {
 <p class="muted">This kit was made by ${esc(l.author)}, not by Praxikit. Praxikit lists it and does not endorse it. A person read it at commit <code>${esc(l.commit.slice(0, 7))}</code>; installs follow the author's latest version, which can differ.</p>
 ${howtoSection(l).replace(/<p class="muted"><a href="[^"]*">Short install page<\/a>, for sharing<\/p>/, "")}
 <p><a class="btn ghost" href="../../${esc(lpath(l))}">What was checked, and what it can touch</a></p>${shareLine(key)}</div>`;
-  return page({ title: `Install ${l.name} — Praxikit`, depth: 2, body, canonical: canon, head: SHARE_HEAD(canon), description: `How to install ${l.name} by ${l.author}, listed on Praxikit: ${l.why}` });
+  return page({ title: `Install ${l.name} — Praxikit`, depth: 2, body, canonical: canon, head: SHARE_HEAD(canon), description: clip(`How to install ${l.name} by ${l.author}, listed on Praxikit: ${l.why}`, 158), ...listingShare(l) });
 }
 
 function accessBlock(k) {
@@ -1309,7 +1318,7 @@ ${trustBlock(k)}
 <p class="side-links"><a href="${esc(REPO)}/tree/main/kits/${esc(k.name)}" rel="noopener noreferrer">Source on GitHub</a></p></div></aside>
 </div>
 ${communityBlock(`k/${k.name}/`)}</div>`;
-  return page({ title: `${k.name} — Praxikit`, depth: 2, body, canonical: `${HOME_URL}k/${k.name}/`, description: k.promise, ld: { "@context": "https://schema.org", "@type": "SoftwareApplication", name: k.name, description: k.promise, softwareVersion: k.version, applicationCategory: "DeveloperApplication", operatingSystem: "Any", isAccessibleForFree: true, url: `${HOME_URL}k/${k.name}/`, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } } });
+  return page({ title: `${k.name} (${(CARD_KIND[k.kind] ?? "kit").toLowerCase()}) — Praxikit`, depth: 2, body, canonical: `${HOME_URL}k/${k.name}/`, description: clip(`${k.promise} Built by Praxikit, with what it reads, writes and runs listed before you install it.`, 158), ...kitShare(k), ld: { "@context": "https://schema.org", "@type": "SoftwareApplication", name: k.name, description: k.promise, softwareVersion: k.version, applicationCategory: "DeveloperApplication", operatingSystem: "Any", isAccessibleForFree: true, url: `${HOME_URL}k/${k.name}/`, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } } });
 }
 
 // ---- compare: up to three kits of the same type, side by side. The data is public facts already on each kit's page.
@@ -1524,7 +1533,7 @@ ${map.size ? `<ul class="tagindex">${sortedTags(map).map(([t, l]) => `<li><a cla
 }
 function tagPage(tag, list) {
   const body = `<div class="wrap sec page-head"><p class="crumb"><a href="../../">Home</a> / <a href="../">Tags</a> / ${esc(tag)}</p><div class="sec-head"><h1>${esc(tag)}</h1><p class="muted">${plural(list.length, "kit")}</p></div>${listHtml(list, "../../")}</div>`;
-  return page({ title: `${tag} — Praxikit`, depth: 2, body, canonical: `${HOME_URL}tags/${tag}/`, description: `Praxikit kits tagged ${tag}.` });
+  return page({ title: `${tag} — Praxikit`, depth: 2, body, canonical: `${HOME_URL}tags/${tag}/`, description: clip(`${plural(list.length, "kit")} tagged ${tag} on Praxikit${list.length ? `: ${list.slice(0, 4).map((x) => x.name).join(", ")}${list.length > 4 ? " and more" : ""}` : ""}. Each shows what it was checked for and what it runs.`, 158) });
 }
 function searchPage() {
   const body = `<div class="wrap sec page-head"><p class="crumb"><a href="../">Home</a> / Search</p><h1>Search</h1>
@@ -1617,6 +1626,7 @@ for (const k of kits) write(`k/${k.name}/index.html`, kitPage(k));
   for (const k of kits) { claim(k.name, `the kit ${k.name}`); write(`i/${k.name}/index.html`, installPageOwn(k)); }
   for (const l of listings) { const key = LSLUG.get(l.url); claim(key, `the listing ${l.url}`); write(`i/${key}/index.html`, installPageListing(l, key)); }
 }
+{ mkdirSync(join(OUT, "og"), { recursive: true }); for (const [file, card] of SHARES) writeFileSync(join(OUT, file), ogCard(card, { blocks: BLOCKS, spark: SPARK })); }
 write("logo.svg", LOGO_SVG);
 write("versions.json", JSON.stringify(Object.fromEntries(kits.map((k) => [k.name, { version: k.version, kind: k.kind }])), null, 2) + "\n");
 write("boot.js", THEME_BOOT);
