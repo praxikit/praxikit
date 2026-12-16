@@ -1014,7 +1014,7 @@ const HOWTO = {
   hook: "This is a hook. The author's README says how to enable it, and what it runs.",
 };
 function howtoSection(l) {
-  return `<section class="howto" id="install"><h2>How to install</h2><p>${esc(HOWTO[l.kind] ?? "Follow the install steps in the author's README.")} It is not in the Praxikit marketplace, so Praxikit does not install it for you.</p>${l.kind === "plugin" ? `<p class="muted">If the repository publishes a Claude Code marketplace (its README says so), this adds it; then run <code>/plugin</code> to choose the kit. If the README gives different steps, follow those.</p>${copyCmd(`/plugin marketplace add ${l.url.slice(19)}`)}` : ""}<h3>Or ask your agent</h3><p class="muted">Paste this into your agent. It reads the README at the commit Praxikit checked, tells you what it would do, and waits for your OK.</p>${promptTabs(l.name, (a) => agentPrompt(l, a))}${installForBlock(l.installFor, l)}<p><a class="btn ghost" href="${esc(l.url)}#readme" rel="noopener noreferrer">Open the README on GitHub</a></p></section>`;
+  return `<section class="howto" id="install"><h2>How to install</h2><p class="muted"><a href="../../i/${esc(LSLUG.get(l.url) ?? "listing")}/">Short install page</a>, for sharing</p><p>${esc(HOWTO[l.kind] ?? "Follow the install steps in the author's README.")} It is not in the Praxikit marketplace, so Praxikit does not install it for you.</p>${l.kind === "plugin" ? `<p class="muted">If the repository publishes a Claude Code marketplace (its README says so), this adds it; then run <code>/plugin</code> to choose the kit. If the README gives different steps, follow those.</p>${copyCmd(`/plugin marketplace add ${l.url.slice(19)}`)}` : ""}<h3>Or ask your agent</h3><p class="muted">Paste this into your agent. It reads the README at the commit Praxikit checked, tells you what it would do, and waits for your OK.</p>${promptTabs(l.name, (a) => agentPrompt(l, a))}${installForBlock(l.installFor, l)}<p><a class="btn ghost" href="${esc(l.url)}#readme" rel="noopener noreferrer">Open the README on GitHub</a></p></section>`;
 }
 
 /** What the kit can touch, in four plain lines, from the saved check results. Nothing is shown for a listing without them. */
@@ -1228,6 +1228,28 @@ function installBlock(k) {
 ${tools.map((t, i) => `<div role="tabpanel" id="${id(i)}-p" aria-labelledby="${id(i)}"><p class="tool-name">${esc(t.tool)}</p>${install(t.steps)}${t.note ? `<p class="muted">${esc(t.note)}</p>` : ""}</div>`).join("")}</div>`;
 }
 
+/**
+ * /i/<name>/: a short, stable page that holds only the install steps, to link from a post, a README or a chat. It is not a second copy of the
+ * kit page (that is the canonical address; this one is marked noindex). Our own kits are at /i/<kit>/, listings at /i/<owner>-<repo>/.
+ */
+const SHARE_HEAD = (canon) => `<meta name="robots" content="noindex, follow">\n<link rel="canonical" href="${esc(canon)}">`;
+const shareLine = (key) => `<p class="share muted">Link to share this page: <code>${esc(HOME_URL)}i/${esc(key)}/</code></p>`;
+function installPageOwn(k) {
+  const canon = `${HOME_URL}k/${k.name}/`;
+  const body = `<div class="wrap sec page-head"><p class="crumb"><a href="../../kits/">All kits</a> / Install</p><h1>Install ${esc(k.name)}</h1><p class="lead">${esc(k.promise)}</p>
+<div class="panel install-page"><h2>Install</h2>${installBlock(k)}${installForBlock(k.installFor)}<h2 class="ck-title">Or ask your agent</h2><p class="muted">Paste this into your agent. It reads the source, says what it would do and waits for your OK.</p>${promptTabs(k.name, (a) => agentPrompt({ name: k.name, kind: k.kind, url: `${REPO}/tree/main/kits/${k.name}`, commit: SHA, own: true }, a))}</div>
+<p><a class="btn ghost" href="../../k/${esc(k.name)}/">What it does, what it can touch, and the changelog</a></p>${shareLine(k.name)}</div>`;
+  return page({ title: `Install ${k.name} — Praxikit`, depth: 2, body, canonical: canon, head: SHARE_HEAD(canon), description: `How to install ${k.name}, built by Praxikit: ${k.promise}` });
+}
+function installPageListing(l, key) {
+  const canon = `${HOME_URL}${lpath(l)}`;
+  const body = `<div class="wrap sec page-head"><p class="crumb"><a href="../../kits/">All kits</a> / Install</p><h1>Install ${esc(l.name)}</h1><p class="lead">${esc(l.why)}</p>
+<p class="muted">This kit was made by ${esc(l.author)}, not by Praxikit. Praxikit lists it and does not endorse it. A person read it at commit <code>${esc(l.commit.slice(0, 7))}</code>; installs follow the author's latest version, which can differ.</p>
+${howtoSection(l).replace(/<p class="muted"><a href="[^"]*">Short install page<\/a>, for sharing<\/p>/, "")}
+<p><a class="btn ghost" href="../../${esc(lpath(l))}">What was checked, and what it can touch</a></p>${shareLine(key)}</div>`;
+  return page({ title: `Install ${l.name} — Praxikit`, depth: 2, body, canonical: canon, head: SHARE_HEAD(canon), description: `How to install ${l.name} by ${l.author}, listed on Praxikit: ${l.why}` });
+}
+
 function accessBlock(k) {
   const parts = [];
   if (k.hooks?.length) parts.push(`<h3>Runs automatically</h3><ul class="access">${k.hooks.map((h) => `<li><code>${esc(h.event)}</code>${h.matcher ? ` on <code>${esc(h.matcher)}</code>` : ""} runs <code>${esc(h.script)}</code></li>`).join("")}</ul><p class="muted">Listed from the kit's <code>hooks.json</code>, so it matches what is installed.</p>`);
@@ -1281,7 +1303,7 @@ ${trustBlock(k)}
 <section><h2>Honest limits</h2><ul class="limits">${k.limits.map((l) => `<li>${md(l)}</li>`).join("")}</ul></section>
 <section><h2>Changelog</h2>${log ? `<ol class="log">${log}</ol>${more}` : '<p class="muted">No changelog.</p>'}</section>
 </div>
-<aside class="side"><div class="panel"><h2>Install</h2>${installBlock(k)}${installForBlock(k.installFor)}<h2 class="ck-title">Or ask your agent</h2><p class="muted">Paste this into your agent. It reads the source, says what it would do and waits for your OK.</p>${promptTabs(k.name, (a) => agentPrompt({ name: k.name, kind: k.kind, url: `${REPO}/tree/main/kits/${k.name}`, commit: SHA, own: true }, a))}
+<aside class="side"><div class="panel"><h2>Install</h2><p class="muted"><a href="../../i/${esc(k.name)}/">Short install page</a>, for sharing</p>${installBlock(k)}${installForBlock(k.installFor)}<h2 class="ck-title">Or ask your agent</h2><p class="muted">Paste this into your agent. It reads the source, says what it would do and waits for your OK.</p>${promptTabs(k.name, (a) => agentPrompt({ name: k.name, kind: k.kind, url: `${REPO}/tree/main/kits/${k.name}`, commit: SHA, own: true }, a))}
 <h2 class="ck-title">Update</h2><p class="muted">Already installed? Update with:</p>${copyCmd("/plugin marketplace update praxikit")}<p class="muted">then <code>/reload-plugins</code>. What changed in each release is in the changelog above.</p>
 <p class="side-links"><a href="${esc(REPO)}/tree/main/kits/${esc(k.name)}" rel="noopener noreferrer">Source on GitHub</a></p></div></aside>
 </div>
@@ -1587,6 +1609,13 @@ write("feed.xml", atomFeed(kits));
 { const seen = new Map(); for (const c of new Set(kits.flatMap((k) => k.collections))) { const s = slug(c); if (!s || (seen.has(s) && seen.get(s) !== c)) throw new Error(`collection "${c}" has an empty or duplicate page address "${s}" (collections are addressed by their ASCII letters and digits)`); seen.set(s, c); } }
 for (const c of new Set(kits.flatMap((k) => k.collections))) write(`c/${slug(c)}/index.html`, collectionPage(c, kits));
 for (const k of kits) write(`k/${k.name}/index.html`, kitPage(k));
+// short install pages: one per kit and listing. The address must stay the same for good, so a clash is a build error, never a rename.
+{
+  const taken = new Map();
+  const claim = (key, what) => { if (!/^[a-z0-9][a-z0-9-]*$/.test(key)) throw new Error(`install page address "${key}" (${what}) is not plain lowercase letters, digits and hyphens`); if (taken.has(key)) throw new Error(`install page address "${key}" is used by both ${taken.get(key)} and ${what}`); taken.set(key, what); };
+  for (const k of kits) { claim(k.name, `the kit ${k.name}`); write(`i/${k.name}/index.html`, installPageOwn(k)); }
+  for (const l of listings) { const key = LSLUG.get(l.url); claim(key, `the listing ${l.url}`); write(`i/${key}/index.html`, installPageListing(l, key)); }
+}
 write("logo.svg", LOGO_SVG);
 write("versions.json", JSON.stringify(Object.fromEntries(kits.map((k) => [k.name, { version: k.version, kind: k.kind }])), null, 2) + "\n");
 write("boot.js", THEME_BOOT);
@@ -1595,7 +1624,7 @@ write("site.js", SITE_JS);
 write("app-shell.html", page({ title: "@@TITLE@@", depth: 0, abs: true, body: "<!--@@BODY@@-->", head: "<!--@@HEAD@@-->", description: "Praxikit account" }));
 {
   const skip = new Set(["404.html", "app-shell.html", "search/index.html"]);
-  const urls = pages.filter((p) => !skip.has(p)).map((p) => HOME_URL + p.replace(/index\.html$/, "")).sort();
+  const urls = pages.filter((p) => !skip.has(p) && !p.startsWith("i/")).map((p) => HOME_URL + p.replace(/index\.html$/, "")).sort();
   write("sitemap.xml", ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urls.map((u) => `<url><loc>${esc(u)}</loc></url>`), "</urlset>", ""].join("\n"));
   write(".well-known/security.txt", ["Contact: https://github.com/praxikit/praxikit/security/advisories/new", `Expires: ${new Date(Date.now() + 365 * 86400_000).toISOString().replace(/\.\d+Z$/, "Z")}`, "Preferred-Languages: en", `Policy: ${HOME_URL}policy/#report`, `Canonical: ${HOME_URL}.well-known/security.txt`, ""].join("\n"));
 write("robots.txt", ["User-agent: *", "Allow: /", "Disallow: /admin", "Disallow: /auth/", "Disallow: /api/", "Disallow: /collection", "Disallow: /account/", "Disallow: /profile", "Disallow: /settings", "Disallow: /app-shell.html", `Sitemap: ${HOME_URL}sitemap.xml`, ""].join("\n"));

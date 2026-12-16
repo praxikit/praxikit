@@ -303,3 +303,13 @@ A repository now gets a card only if its file tree holds kit files (a plugin man
   node scripts/candidates.test.mjs, scripts/listings.test.mjs -> ok
   actionlint .github/workflows/*.yml -> exit 0
   ```
+
+### 2026-12-16 — Phase 6: /i/ install pages
+- Every kit and listing now has a short install page at `/i/<name>/` (our kits: the kit name; listings: `<owner>-<repo>`, the same slug as its `/l/` page). It holds only the install steps, the reviewed config blocks if any and the agent prompts, and for other people's kits says whose it is, that Praxikit does not endorse it, and the commit a person read. Meant for a link in a post, a README or a chat; reads well at phone width (checked in a real browser at 390 px).
+- The full kit or listing page stays the canonical address; the short page says so, is marked noindex and is left out of the sitemap. The full pages link to the short ones.
+- A name clash (a kit named like a listing's slug) fails the build and names both, instead of renaming anything, because these addresses are meant to stay the same for good. They are static pages, so they work without the Worker.
+- Checks run:
+  ```
+  node site/install-links.test.mjs -> ok
+  node site/test.mjs, a11y, behaviour, links (4,290 links, 158 pages), edge -> ok
+  ```
