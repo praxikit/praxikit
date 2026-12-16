@@ -63,6 +63,7 @@ jobs:
           node site/links.test.mjs
           node site/edge.test.mjs
           node site/install-prompt.test.mjs
+          node site/install-for.test.mjs
           node scripts/candidates.test.mjs
           node kits/pitch-panel/tests/skill.test.mjs
       - name: actionlint on workflows and the security template (pinned, checksum verified)

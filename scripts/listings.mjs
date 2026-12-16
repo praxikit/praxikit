@@ -103,7 +103,8 @@ export function entryFromRefresh(existing, scan, today, { expect = "", requireCl
 export function refreshListing(list, entry) {
   const at = list.findIndex((x) => sameRepo(x.url, entry.url));
   if (at < 0) throw new Error("no longer listed");
-  const { reader: _r, readCommit: _c, read: _d, found: _f, commit: _k, checks: _s, ...rest } = list[at];
+  // installFor goes too: it was copied from the README at the commit a person read, which is no longer the pinned one
+  const { reader: _r, readCommit: _c, read: _d, found: _f, commit: _k, checks: _s, installFor: _i, ...rest } = list[at];
   const cur = list[at];
   const next = {
     ...rest, commit: entry.commit, checks: entry.checks, ...(entry.found ? { found: entry.found } : {}), read: entry.read,
@@ -225,6 +226,21 @@ export function editListing(list, url, patch) {
   const problems = validateListing(after);
   if (problems.length) throw new Error("the edited entry is not valid: " + problems.join("; "));
   return { list: list.map((x, i) => (i === at ? after : x)), before, after };
+}
+
+/**
+ * Sets (or, with null, clears) the reviewed install blocks of one listing. The blocks must come from the listed repository at the commit
+ * that was reviewed, so they are checked against the entry as it is now. Nothing else on the entry changes.
+ */
+export function setInstallFor(list, url, installFor) {
+  const at = list.findIndex((x) => sameRepo(x.url, url));
+  if (at < 0) throw new Error("that repository is not listed");
+  const after = { ...list[at] };
+  delete after.installFor;
+  if (installFor) after.installFor = installFor;
+  const problems = validateListing(after);
+  if (problems.length) throw new Error("the install blocks are not valid: " + problems.join("; "));
+  return { list: list.map((x, i) => (i === at ? after : x)), after };
 }
 
 /**
@@ -425,6 +441,18 @@ function main() {
     try { result = editListing(list, url, { name: arg("--name"), why: arg("--why"), tags: arg("--tags"), note: arg("--note") }); } catch (e) { console.error(e.message); process.exit(4); }
     writeFileSync(listFile, JSON.stringify(result.list, null, 2) + "\n");
     console.log("edited: " + result.after.url);
+    return;
+  }
+
+  if (cmd === "install-for") {
+    // node scripts/listings.mjs install-for --url U --file site/listings.json (--json blocks.json | --clear)
+    const url = arg("--url"), listFile = arg("--file"), jsonFile = arg("--json");
+    if (!url || !listFile || (!jsonFile && !process.argv.includes("--clear"))) { console.error("install-for needs --url, --file and either --json <file> or --clear"); process.exit(2); }
+    const list = existsSync(listFile) ? JSON.parse(readFileSync(listFile, "utf8")) : [];
+    let result;
+    try { result = setInstallFor(list, url, jsonFile ? JSON.parse(readFileSync(jsonFile, "utf8")) : null); } catch (e) { console.error(e.message); process.exit(4); }
+    writeFileSync(listFile, JSON.stringify(result.list, null, 2) + "\n");
+    console.log((jsonFile ? "install blocks set: " : "install blocks cleared: ") + result.after.url);
     return;
   }
 

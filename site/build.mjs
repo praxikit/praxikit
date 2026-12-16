@@ -791,6 +791,17 @@ ${body}
 
 const copyCmd = (c) => `<div class="cmd"><code>${esc(c)}</code><button type="button" data-copy>Copy</button></div>`;
 const install = (cmds) => cmds.map(copyCmd).join("\n");
+/**
+ * Reviewed blocks to copy (installFor), one per agent that has one. Said plainly: copied from the author's README at the commit that was read,
+ * not run or tested by Praxikit. Nothing here is a command Praxikit tells you to run.
+ */
+function installForBlock(map, l) {
+  const rows = AGENTS.filter((a) => map?.[a.id]).map((a) => {
+    const b = map[a.id], src = b.source ? ` <a href="${esc(b.source)}" rel="noopener noreferrer">the README${l ? ` at commit <code>${esc(l.commit.slice(0, 7))}</code>` : ""}</a>` : "";
+    return `<div class="ifor"><p class="tool-name">${esc(a.name)} <span class="muted">· not tested</span></p><p class="muted">Put this in <code>${esc(b.where)}</code>.</p><div class="cmd prompt"><code>${esc(b.body)}</code><button type="button" data-copy>Copy</button></div>${src ? `<p class="muted">Copied from${src}. A person copied it; Praxikit did not run it. Check any command or key before you use it.</p>` : '<p class="muted">Written by the kit author. Praxikit did not run it.</p>'}</div>`;
+  });
+  return rows.length ? `<h3>Reviewed config to copy</h3>${rows.join("")}` : "";
+}
 /** "Paste this into your agent": one tab per agent. `make(agentId)` returns the prompt text, or "" to leave that agent out. */
 const promptTabs = (key, make) => {
   const t = AGENTS.map((a) => ({ a, text: make(a.id) })).filter((x) => x.text);
@@ -1003,7 +1014,7 @@ const HOWTO = {
   hook: "This is a hook. The author's README says how to enable it, and what it runs.",
 };
 function howtoSection(l) {
-  return `<section class="howto" id="install"><h2>How to install</h2><p>${esc(HOWTO[l.kind] ?? "Follow the install steps in the author's README.")} It is not in the Praxikit marketplace, so Praxikit does not install it for you.</p>${l.kind === "plugin" ? `<p class="muted">If the repository publishes a Claude Code marketplace (its README says so), this adds it; then run <code>/plugin</code> to choose the kit. If the README gives different steps, follow those.</p>${copyCmd(`/plugin marketplace add ${l.url.slice(19)}`)}` : ""}<h3>Or ask your agent</h3><p class="muted">Paste this into your agent. It reads the README at the commit Praxikit checked, tells you what it would do, and waits for your OK.</p>${promptTabs(l.name, (a) => agentPrompt(l, a))}<p><a class="btn ghost" href="${esc(l.url)}#readme" rel="noopener noreferrer">Open the README on GitHub</a></p></section>`;
+  return `<section class="howto" id="install"><h2>How to install</h2><p>${esc(HOWTO[l.kind] ?? "Follow the install steps in the author's README.")} It is not in the Praxikit marketplace, so Praxikit does not install it for you.</p>${l.kind === "plugin" ? `<p class="muted">If the repository publishes a Claude Code marketplace (its README says so), this adds it; then run <code>/plugin</code> to choose the kit. If the README gives different steps, follow those.</p>${copyCmd(`/plugin marketplace add ${l.url.slice(19)}`)}` : ""}<h3>Or ask your agent</h3><p class="muted">Paste this into your agent. It reads the README at the commit Praxikit checked, tells you what it would do, and waits for your OK.</p>${promptTabs(l.name, (a) => agentPrompt(l, a))}${installForBlock(l.installFor, l)}<p><a class="btn ghost" href="${esc(l.url)}#readme" rel="noopener noreferrer">Open the README on GitHub</a></p></section>`;
 }
 
 /** What the kit can touch, in four plain lines, from the saved check results. Nothing is shown for a listing without them. */
@@ -1270,7 +1281,7 @@ ${trustBlock(k)}
 <section><h2>Honest limits</h2><ul class="limits">${k.limits.map((l) => `<li>${md(l)}</li>`).join("")}</ul></section>
 <section><h2>Changelog</h2>${log ? `<ol class="log">${log}</ol>${more}` : '<p class="muted">No changelog.</p>'}</section>
 </div>
-<aside class="side"><div class="panel"><h2>Install</h2>${installBlock(k)}<h2 class="ck-title">Or ask your agent</h2><p class="muted">Paste this into your agent. It reads the source, says what it would do and waits for your OK.</p>${promptTabs(k.name, (a) => agentPrompt({ name: k.name, kind: k.kind, url: `${REPO}/tree/main/kits/${k.name}`, commit: SHA, own: true }, a))}
+<aside class="side"><div class="panel"><h2>Install</h2>${installBlock(k)}${installForBlock(k.installFor)}<h2 class="ck-title">Or ask your agent</h2><p class="muted">Paste this into your agent. It reads the source, says what it would do and waits for your OK.</p>${promptTabs(k.name, (a) => agentPrompt({ name: k.name, kind: k.kind, url: `${REPO}/tree/main/kits/${k.name}`, commit: SHA, own: true }, a))}
 <h2 class="ck-title">Update</h2><p class="muted">Already installed? Update with:</p>${copyCmd("/plugin marketplace update praxikit")}<p class="muted">then <code>/reload-plugins</code>. What changed in each release is in the changelog above.</p>
 <p class="side-links"><a href="${esc(REPO)}/tree/main/kits/${esc(k.name)}" rel="noopener noreferrer">Source on GitHub</a></p></div></aside>
 </div>

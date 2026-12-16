@@ -3,6 +3,18 @@
   "title": "praxikit kit manifest",
   "type": "object",
   "additionalProperties": false,
+  "$defs": {
+    "installBlock": {
+      "type": "object", "additionalProperties": false, "required": ["format", "where", "body", "status"],
+      "properties": {
+        "format": { "enum": ["json", "toml", "yaml", "text"] },
+        "where": { "type": "string", "maxLength": 100, "description": "The file it goes in." },
+        "body": { "type": "string", "maxLength": 1500, "description": "At most 40 lines." },
+        "source": { "type": "string", "description": "A github.com .../blob/<commit>/<file> link to where it was copied from." },
+        "status": { "enum": ["unverified"] }
+      }
+    }
+  },
   "required": ["name", "kind", "collections", "tags", "version", "promise", "install", "limits"],
   "properties": {
     "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Same as the folder name under kits/." },
@@ -22,6 +34,14 @@
       "items": {
         "type": "object", "additionalProperties": false, "required": ["tool", "steps"],
         "properties": { "tool": { "type": "string" }, "steps": { "type": "array", "minItems": 1, "items": { "type": "string" } }, "note": { "type": "string" } }
+      }
+    },
+    "installFor": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "description": "Optional. A reviewed block to copy for an agent, usually an MCP config. Shown as 'not run by Praxikit'. Rules: scripts/install-for.mjs (site/install-for.mjs).",
+      "properties": {
+        "claude-code": { "$ref": "#/$defs/installBlock" }, "cursor": { "$ref": "#/$defs/installBlock" },
+        "codex": { "$ref": "#/$defs/installBlock" }, "gemini-cli": { "$ref": "#/$defs/installBlock" }
       }
     },
     "preview": {
