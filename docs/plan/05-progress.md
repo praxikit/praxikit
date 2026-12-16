@@ -248,3 +248,9 @@ Audit with the unslop checklist (heydamir/unslop, CC BY 4.0) plus a browser swee
 - Check facts panel uses hairlines, not 3 to 8px black rules.
 - Bugs found while exploring: stored scan notes read "8 line s" (the `(s)` plural was mangled); the scanner now writes real plurals and the page repairs old notes. The kit page had the update command twice and a changelog that made keel 15,000px tall on a phone: the three newest releases show, older ones sit in a "Show N older releases" fold.
 - Not changed: cover cards and block mark (the signature), kit page structure, font stack.
+
+## 2026-12-16 - Phase 6, first step: "paste this into your agent" (branch `phase-6-install`)
+- New `site/install-prompt.mjs` and test. Every kit page (own and listed) and every collection page now has a prompt per agent (Claude Code, Cursor, Codex, Gemini CLI). The prompt names the repo and the pinned commit, tells the agent to read the README, say what it would create, run, auto-run or fetch, and wait for an OK. It states no shell command of its own, so nothing unverified is asserted for third-party code.
+- Listing names, links and commits are cleaned before they go into a prompt (one line, no backticks or pipes, GitHub links only, hex commits only).
+- `check-kits` now refuses a duplicate `installBy` tool and install steps that are multi-line or over 300 characters.
+- Still to do in Phase 6: an `installFor` field per agent in kit.json and listings, README-extracted MCP config blocks (reviewed per listing, marked unverified), clean-environment install tests in CI, `/i/<kit>` links, and a "what I installed" file for our own kits.
