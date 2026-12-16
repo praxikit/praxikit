@@ -323,3 +323,14 @@ A repository now gets a card only if its file tree holds kit files (a plugin man
   ```
   node scripts/gen-installed.test.mjs, scripts/install-test.mjs, scripts/check-kits.mjs --base origin/main -> ok
   ```
+
+### 2026-12-16 — Phase 7: share images, titles and descriptions, contributor docs
+- Every kit and listing now has its own 1,200 by 630 share image (`og/k-<kit>.png`, `og/l-<owner>-<repo>.png`): the name as large as fits on one or two lines without cutting a word, the kind, a short blurb, "built by Praxikit" or "listed, not endorsed", the version or the commit read. Drawn by `site/og.mjs` with no dependencies, in a 5 by 7 block font made of the same rounded squares as the logo, so no font file is needed. 31 images, 1.6 MB together; the install pages use the same images. Each page also has its own alt text.
+- Titles now say what a thing is (`keel (plugin) — Praxikit`) and descriptions are cut at a word to 158 characters; tag and collection pages name their first kits instead of "Praxikit kits tagged x". The home title is 54 characters (was 66). Before: tag descriptions 25 to 40 characters, install pages up to 307; after: all 25 to 160 and unique.
+- `CONTRIBUTING.md` (ways to help, setup, adding a kit and the rules CI enforces, which tests to run for what, pull requests, licence), a pull request template, a README link and a footer link.
+- Limits: the card font is capitals only, so a name with accents or non-Latin letters loses them on the image (the page itself is unaffected). Search Console, directory submissions and the Lighthouse comparison against 2026-11-16 are not done: the first two need your accounts.
+- Checks run:
+  ```
+  node site/share.test.mjs -> ok
+  node site/test.mjs, a11y, behaviour, links, edge, install-links -> ok
+  ```

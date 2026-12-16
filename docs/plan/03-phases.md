@@ -42,7 +42,7 @@ Built beyond the original brief: Cloudflare Worker and D1 app, GitHub sign-in, s
 ## Catalogue growth 🔶 (finder and review cards built; see `07-catalogue-growth.md`)
 **Goal:** about 150 read kits across every kind before marketing starts.
 
-## Phase 7 — reach ⬜
+## Phase 7 — reach 🔶 (share images, titles and descriptions, contributor docs done; Search Console, directories and Lighthouse check to do)
 **Goal:** praxikit.com is found and shared.
 **Tasks:** per-kit titles, descriptions and share images; sitemap and structured data already exist, so verify them in Search Console; submit to relevant directories; contributor docs. Social marketing automation is Phase 8.
 **Checks:** pages indexed; Lighthouse stays at or above its 2026-11-16 scores.
