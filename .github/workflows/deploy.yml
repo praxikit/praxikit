@@ -14,6 +14,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    # a manual run on another branch would deploy that branch's code with the Cloudflare secrets
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

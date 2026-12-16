@@ -43,6 +43,7 @@ jobs:
           node kits/keel/tests/efficiency.test.mjs
           node scripts/check-submission.test.mjs
           node scripts/listings.test.mjs
+          node scripts/publish-change.test.mjs
           node api/test.mjs
           node --no-warnings api/test-submit.mjs
           node --no-warnings api/test-approve.mjs
@@ -57,6 +58,7 @@ jobs:
           node site/a11y.test.mjs
           node site/behaviour.test.mjs
           node site/links.test.mjs
+          node site/edge.test.mjs
           node kits/pitch-panel/tests/skill.test.mjs
       - name: actionlint on workflows and the security template (pinned, checksum verified)
         env:

@@ -111,7 +111,7 @@ async function sessionOf(request, env) {
   if (!(s && typeof s.sub === "string" && Number.isInteger(s.id) && (s.role === "admin" || s.role === "user"))) return null;
   if (request.method !== "GET" && request.method !== "HEAD") {
     const st = storeFor(env);
-    if (st) { try { if (await st.recentlyDeleted(s.id, new Date().toISOString())) return null; } catch { /* the check is an extra; the signed session still stands */ } }
+    if (st) { try { if (await st.recentlyDeleted(s.id, new Date().toISOString(), s.iat)) return null; } catch { /* the check is an extra; the signed session still stands */ } }
   }
   return s;
 }
@@ -477,7 +477,9 @@ async function communityRoutes(request, env, url, path, method) {
     if (!c.ok) return jsonRes({ error: "bad", message: c.error }, 400);
     if ((await store.notesSince(s.id, new Date(now - 86400_000).toISOString())) >= COMMUNITY.notesPerDay) return jsonRes({ error: "slow", message: "That is a lot of notes for one day. Try again tomorrow." }, 429);
     const where = await inCatalogue(); if (where !== "yes") return refused(where);
-    const trusted = s.role === "admin" || ((await store.hasApprovedNote(s.id)) && !(await store.hasRecentStrike(s.id, now.toISOString())));
+    const mine = await store.myNote(s.id, item);
+    const waiting = !!mine && mine.status !== "approved"; // rewriting a waiting or hidden note does not skip the review it is waiting for
+    const trusted = s.role === "admin" || (!waiting && (await store.hasApprovedNote(s.id)) && !(await store.hasRecentStrike(s.id, now.toISOString())));
     const status = trusted ? "approved" : "pending";
     await store.record(s.id, "note", now.toISOString());
     await store.touchUser(s.id, s.sub, now.toISOString());

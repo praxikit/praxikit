@@ -14,5 +14,16 @@
 | 10 | Commit trailer `Co-Authored-By: Claude Sonnet 5.5` stays | Owner said keep or remove; kept for honesty | Remove |
 | 11 | Git identity: local `ratul.arya.roy@gmail.com`; gh account `royal-programmer` (org admin on praxikit, scopes repo/workflow/read:org). Global git stays on work address | Owner instruction | Changing global config |
 
+## Later decisions (added 2026-12-14; most were taken between 11-15 and 11-22 and recorded only in the progress log)
+| # | Decision | Why | Rejected |
+|---|---|---|---|
+| 12 | Hosting: one Cloudflare Worker serves the static site and the account app on `praxikit.com`; D1 (SQLite) holds accounts, submissions, votes, notes, requests. GitHub Pages dropped (11-16) | One origin means first-party cookies and shared header; free tier | Supabase (second database and auth system for no gain); keeping Pages as a mirror |
+| 13 | The app never edits the catalogue: it dispatches GitHub workflows with a narrow token, and the workflows commit `site/listings.json` | Git history is the audit trail; a compromised app cannot rewrite files | App writing to git or to a catalogue table |
+| 14 | Wording: "Listed" (scanned and read, not endorsed) and "Picks" (kits the owner uses); never "Recommended" or "safe" | The old word claimed more than was true | Recommended |
+| 15 | Accounts via GitHub only, `read:user`; token never stored; collections private | Minimal data | Google sign-in (only if people ask) |
+| 16 | **Goal is a real community marketplace** (Chocolatey-like, per-agent copy-to-install), not only a showcase. Community features stay | Owner, 2026-12-14 | Dropping community features to cut moderation load |
+| 17 | One approver is enough for now. Approval rights = org owner or `maintainers` team member, checked server-side at sign-in. Being a plain org member is not enough | Org membership can be handed out widely; the team is the explicit switch | Second-approver rule (not now); "any org member" |
+| 18 | `site/dist-app/` (40 stale files from the dropped Pages mirror) is removed | Nothing references it | Keeping it |
+
 ## Tiers
 Lead: plan, schema, review. Builder: generator, CI, skills from tight briefs. Scout: Pages limits, link checks. Reviewer: second read of the generator (HTML escaping).

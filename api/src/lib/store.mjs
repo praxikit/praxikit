@@ -36,8 +36,9 @@ export function d1Store(db) {
     async setCommit(id, sha) { await db.prepare("UPDATE submissions SET commit_sha = ? WHERE id = ? AND status = 'pending'").bind(sha, id).run(); },
     async setPublish(id, state, note = "") { await db.prepare("UPDATE submissions SET publish_state = ?, publish_note = ? WHERE id = ? AND status = 'approved'").bind(state, note, id).run(); },
     /** A blocked publish can be tried again; this flips it back and reports whether it was blocked. */
-    async retry(id) {
-      const r = await db.prepare("UPDATE submissions SET publish_state = 'dispatching', publish_note = '' WHERE id = ? AND status = 'approved' AND publish_state = 'blocked'").bind(id).run();
+    async retry(id, at = new Date().toISOString()) {
+      // decided_at is also the time of the newest dispatch: runs that started before it belong to an earlier try and must not decide this one
+      const r = await db.prepare("UPDATE submissions SET publish_state = 'dispatching', publish_note = '', decided_at = ? WHERE id = ? AND status = 'approved' AND publish_state = 'blocked'").bind(at, id).run();
       return Number(r.meta?.changes) === 1;
     },
     /** Records where the full checks stand. Only a pending submission can be scanned. */
@@ -48,7 +49,7 @@ export function d1Store(db) {
     async scanning(limit = 10) { return (await db.prepare("SELECT * FROM submissions WHERE status = 'pending' AND scan_state = 'running' ORDER BY id LIMIT ?").bind(limit).all()).results ?? []; },
     /** A publish that was blocked (for instance by a flagged scan) goes back to review so the checks can be read. */
     async reopen(id) {
-      const r = await db.prepare("UPDATE submissions SET status = 'pending', publish_state = '', publish_note = '', decided_by = '', decided_at = '' WHERE id = ? AND status = 'approved' AND publish_state = 'blocked'").bind(id).run();
+      const r = await db.prepare("UPDATE submissions SET status = 'pending', publish_state = '', publish_note = '', decided_by = '', decided_at = '', scan_state = '', scan_label = '', scan_commit = '', scan_run_url = '', scan_at = '' WHERE id = ? AND status = 'approved' AND publish_state = 'blocked'").bind(id).run();
       return Number(r.meta?.changes) === 1;
     },
     async inFlight(limit = 10) { return (await db.prepare("SELECT * FROM submissions WHERE status = 'approved' AND publish_state IN ('dispatching','dispatched') ORDER BY id LIMIT ?").bind(limit).all()).results ?? []; },
@@ -63,7 +64,8 @@ export function d1Store(db) {
     /** True if a maintainer hid or deleted something of this person's in the last thirty days: their next note or request is read first. */
     async hasRecentStrike(userId, at) { return (await this.eventsSince(userId, "strike", new Date((Date.parse(at) || Date.now()) - 30 * 86400_000).toISOString())) > 0; },
     /** True if this account was deleted in the last few hours: a copy of the sign-in on another device must not bring it back. */
-    async recentlyDeleted(userId, at) { return (await this.eventsSince(userId, "deleted", new Date((Date.parse(at) || Date.now()) - 6 * 3600_000).toISOString())) > 0; },
+    /** True if the account was deleted after this session was issued (`iat`, in ms), within the last six hours. A session issued after the deletion belongs to the new account. */
+    async recentlyDeleted(userId, at, iat = 0) { const since = Math.max((Date.parse(at) || Date.now()) - 6 * 3600_000, Number(iat) || 0); return (await this.eventsSince(userId, "deleted", new Date(since).toISOString())) > 0; },
     async eventsSince(userId, kind, iso) { return Number((await db.prepare("SELECT COUNT(*) AS n FROM events WHERE user_id = ? AND kind = ? AND created_at >= ?").bind(userId, kind, iso).first())?.n ?? 0); },
     // ---- accounts and collections. A person's rows are only ever read or changed by their own id.
     async touchUser(id, login, at) {
@@ -196,10 +198,14 @@ export function d1Store(db) {
     async notesToReview(limit = 50) { return (await db.prepare("SELECT id, login, item, text, status, reports, created_at FROM notes WHERE status = 'pending' OR (status = 'hidden' AND reports > 0) ORDER BY id LIMIT ?").bind(limit).all()).results ?? []; },
     async notesToReviewCount() { return Number((await db.prepare("SELECT COUNT(*) AS n FROM notes WHERE status = 'pending' OR (status = 'hidden' AND reports > 0)").first())?.n ?? 0); },
     async decideNote(id, action) {
-      if (action === "hide" || action === "delete") { const n = await db.prepare("SELECT user_id FROM notes WHERE id = ?").bind(id).first(); if (n) await db.prepare("INSERT INTO events (user_id, kind, created_at) VALUES (?, 'strike', ?)").bind(n.user_id, new Date().toISOString()).run(); }
+      if (action === "hide" || action === "delete") {
+        const n = await db.prepare("SELECT user_id, status, reports FROM notes WHERE id = ?").bind(id).first();
+        const already = action === "hide" && n?.status === "hidden" && Number(n.reports) === 0; // hiding a note that is already hidden and decided is not a second strike
+        if (n && !already) await db.prepare("INSERT INTO events (user_id, kind, created_at) VALUES (?, 'strike', ?)").bind(n.user_id, new Date().toISOString()).run();
+      }
       if (action === "delete") { await db.prepare("DELETE FROM note_reports WHERE note_id = ?").bind(id).run(); await db.prepare("DELETE FROM notes WHERE id = ?").bind(id).run(); return true; }
       if (action === "approve") { await db.prepare("DELETE FROM note_reports WHERE note_id = ?").bind(id).run(); const r = await db.prepare("UPDATE notes SET status = 'approved', reports = 0 WHERE id = ?").bind(id).run(); return Number(r.meta?.changes) === 1; }
-      if (action === "hide") { const r = await db.prepare("UPDATE notes SET status = 'hidden' WHERE id = ?").bind(id).run(); return Number(r.meta?.changes) === 1; }
+      if (action === "hide") { await db.prepare("DELETE FROM note_reports WHERE note_id = ?").bind(id).run(); const r = await db.prepare("UPDATE notes SET status = 'hidden', reports = 0 WHERE id = ?").bind(id).run(); return Number(r.meta?.changes) === 1; }
       return false;
     },
     async notesOf(userId) { return (await db.prepare("SELECT item, text, status, created_at FROM notes WHERE user_id = ?").bind(userId).all()).results ?? []; },

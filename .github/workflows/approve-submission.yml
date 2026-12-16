@@ -101,9 +101,6 @@ jobs:
     needs: scan
     runs-on: ubuntu-latest
     timeout-minutes: 6
-    concurrency:
-      group: listings
-      cancel-in-progress: false
     permissions:
       contents: write
       actions: write
@@ -132,13 +129,8 @@ jobs:
             echo "Not listed. The reason is in the job summary."
             exit 1
           fi
-          node scripts/listings.mjs publish --entry "$DIR/entry.json" --file site/listings.json
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/listings.json
-          git commit -m "listings: add submission #$SUBMISSION (approved by $DECIDED_BY)"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          bash scripts/publish-change.sh "listings: add submission #$SUBMISSION (approved by $DECIDED_BY)" "site/listings.json" -- \
+            node scripts/listings.mjs publish --entry "$DIR/entry.json" --file site/listings.json
           gh workflow run deploy.yml --ref main
           gh workflow run listing-drift.yml --ref main
           echo "Listed. The site is redeploying." >> "$GITHUB_STEP_SUMMARY"

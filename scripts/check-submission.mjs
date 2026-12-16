@@ -78,13 +78,14 @@ export function cloneRepo(url, dest) {
 }
 
 // ---------- scanning ----------
-const SKIP_DIRS = new Set([".git", "node_modules"]);
 const CODE_EXT = new Set([".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".py", ".sh", ".bash", ".zsh", ".ps1", ".bat", ".cmd", ".rb", ".go", ".rs", ".php", ".pl", ".lua"]);
-const TEXT_EXT = new Set([...CODE_EXT, ".json", ".md", ".mdx", ".txt", ".yml", ".yaml", ".toml", ".cfg", ".ini", ".env", ".cursorrules"]);
+const TEXT_EXT = new Set([...CODE_EXT, ".json", ".md", ".mdx", ".mdc", ".txt", ".yml", ".yaml", ".toml", ".cfg", ".ini", ".env", ".cursorrules"]);
 const BIN_EXT = new Set([".exe", ".dll", ".so", ".dylib", ".bin", ".jar", ".class", ".wasm", ".node", ".o", ".a", ".pyc", ".msi", ".dmg", ".apk", ".scr"]);
+// Node's extname(".env") is "", so dotfiles and extensionless files (.npmrc, id_rsa, credentials, scripts with a shebang) are read as text too.
+const readsAsText = (name, ext) => TEXT_EXT.has(ext) || ext === "" || name === "Dockerfile" || /^\.env(\.|$)/.test(name);
 
 const walk = (root) => {
-  const files = []; const symlinks = []; let bytes = 0, truncated = false;
+  const files = []; const symlinks = []; const skippedDirs = []; let bytes = 0, truncated = false;
   const stack = [""];
   while (stack.length) {
     const rel = stack.pop();
@@ -93,14 +94,39 @@ const walk = (root) => {
       const r = rel ? `${rel}/${n}` : n; const p = join(root, r);
       let st; try { st = lstatSync(p); } catch { continue; }
       if (st.isSymbolicLink()) { symlinks.push(r); continue; }
-      if (st.isDirectory()) { if (!SKIP_DIRS.has(n)) stack.push(r); continue; }
+      if (st.isDirectory()) { if (n === "node_modules") skippedDirs.push(r); else if (n !== ".git") stack.push(r); continue; }
       if (!st.isFile()) continue;
       if (files.length >= LIMITS.files) { truncated = true; continue; }
       files.push({ rel: r, size: st.size }); bytes += st.size;
     }
   }
-  return { files, symlinks, bytes, truncated };
+  return { files, symlinks, skippedDirs, bytes, truncated };
 };
+
+/**
+ * The clone is made with core.symlinks=false, so git writes a symbolic link as a plain file holding its target and the walk above cannot see it.
+ * The committed tree can: mode 120000 is a symbolic link, 160000 a submodule (which is never fetched). Not a git checkout (a local folder): nothing.
+ */
+const gitTree = (root) => {
+  const out = { symlinks: [], submodules: [] };
+  try {
+    const raw = execFileSync("git", ["-C", root, "-c", "core.fsmonitor=false", "ls-tree", "-r", "-z", "HEAD"], { encoding: "utf8", env: gitEnv(), timeout: 20_000, stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 * 1024 * 1024 });
+    for (const rec of raw.split("\0")) {
+      const m = /^(\d{6}) \w+ [0-9a-f]+\t([\s\S]+)$/.exec(rec);
+      if (m?.[1] === "120000") out.symlinks.push(m[2]); else if (m?.[1] === "160000") out.submodules.push(m[2]);
+    }
+  } catch { /* not a git checkout */ }
+  return out;
+};
+
+/** UTF-16 with a byte-order mark is read as UTF-16; any other file with NUL bytes is not plain text and is reported, not skipped quietly. */
+const decode = (buf) => {
+  if (buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe) return { text: buf.subarray(2).toString("utf16le") };
+  if (buf.length >= 2 && buf[0] === 0xfe && buf[1] === 0xff) { const b = Buffer.from(buf.subarray(2)); return b.length % 2 ? { odd: true } : { text: b.swap16().toString("utf16le") }; }
+  return buf.includes(0) ? { odd: true } : { text: buf.toString("utf8") };
+};
+/** A line longer than the scan window is read in overlapping pieces, so padding in front of a payload hides nothing. */
+const pieces = (s) => { if (s.length <= LIMITS.lineScan) return [s]; const out = []; for (let o = 0; o < s.length; o += LIMITS.lineScan - 200) out.push(s.slice(o, o + LIMITS.lineScan)); return out; };
 
 const head = (p, n = 4) => { try { const fd = openSync(p, "r"); const b = Buffer.alloc(n); const k = readSync(fd, b, 0, n, 0); closeSync(fd); return b.subarray(0, k); } catch { return Buffer.alloc(0); } };
 const isExecutableMagic = (b) => (b.length >= 2 && b[0] === 0x4d && b[1] === 0x5a) || (b.length >= 4 && b[0] === 0x7f && b[1] === 0x45 && b[2] === 0x4c && b[3] === 0x46) || (b.length >= 4 && ((b[0] === 0xcf && b[1] === 0xfa) || (b[0] === 0xca && b[1] === 0xfe && b[2] === 0xba && b[3] === 0xbe)));
@@ -120,15 +146,25 @@ const SECRETS = [
 ];
 const PLACEHOLDER = /example|xxxx|your[_-]|placeholder|dummy|fake|changeme|sample/i;
 const TESTISH = /(^|\/)(tests?|__tests__|spec|fixtures?|examples?|samples?|mocks?|docs?)\/|\.(test|spec)\.[a-z]+$|(^|\/)test[-_.][^\/]*$/i;
+const NODE_NET = "(?:node:)?(?:https?|http2|net|tls|dgram|dns)";
 const NETWORK = [
-  ["fetch call", /\bfetch\s*\(/], ["node http(s)", /node:https?|require\(\s*["']https?["']\s*\)/], ["XMLHttpRequest or WebSocket", /XMLHttpRequest|\bnew WebSocket\s*\(/],
-  ["curl or wget", /\b(?:curl|wget)\s+-?\S/], ["PowerShell web request", /Invoke-WebRequest|Invoke-RestMethod/],
-  ["python http client", /\brequests\.(?:get|post|put|delete)\s*\(|\burllib\.|\bhttp\.client\b|\baiohttp\b|\bhttpx\b/],
+  ["fetch call", /\bfetch\s*\(/],
+  ["node network module", new RegExp(`\\b(?:from|import)\\s*\\(?\\s*["']${NODE_NET}["']|require\\(\\s*["']${NODE_NET}["']\\s*\\)`)],
+  ["http client library", /["'](?:axios|node-fetch|undici|superagent|got|ky|request)["']|\baxios\s*[.(]/],
+  ["XMLHttpRequest, WebSocket or beacon", /XMLHttpRequest|\bnew (?:WebSocket|EventSource)\s*\(|\.sendBeacon\s*\(/],
+  ["raw socket", /\bnet\.(?:connect|createConnection|Socket)\b|\bsocket\.(?:socket|create_connection)\b|\bTcpStream\b|\/dev\/tcp\//],
+  ["curl or wget", /\b(?:curl|wget)\s+-?\S/], ["PowerShell web request", /Invoke-WebRequest|Invoke-RestMethod|Net\.WebClient|System\.Net\.Http/],
+  ["python http client", /\brequests\.(?:get|post|put|delete)\s*\(|\burllib\.|\bhttp\.client\b|\baiohttp\b|\bhttpx\b|\burlopen\s*\(|\bimport\s+(?:requests|urllib|socket|ftplib|smtplib)\b/],
+  ["go, rust, ruby, php, perl or lua network", /\bnet\/http\b|\bhttp\.(?:Get|Post|NewRequest)\s*\(|\breqwest\b|\bureq\b|\bNet::HTTP\b|\bopen-uri\b|\bcurl_init\s*\(|\bfsockopen\s*\(|\bLWP::|\bsocket\.http\b/],
 ];
 const EXEC = [
-  ["child process", /child_process|\bexecSync\s*\(|\bspawnSync?\s*\(/], ["shell from python", /\bos\.system\s*\(|\bsubprocess\.|\bPopen\s*\(/],
-  ["eval or Function", /\beval\s*\(|\bnew Function\s*\(/], ["PowerShell Invoke-Expression", /Invoke-Expression|\biex\s/],
+  ["child process", /child_process|\bexecSync\s*\(|\bspawnSync?\s*\(/],
+  ["run a program from deno, bun, go or rust", /\bDeno\.(?:run|Command)\b|\bBun\.(?:spawn\w*|\$)|\bexec\.Command\b|\bos\/exec\b|\bstd::process\b|\bCommand::new\b/],
+  ["shell from python, ruby, php, perl or lua", /\bos\.(?:system|popen|exec\w*)\s*\(|\bsubprocess\.|\bPopen\s*\(|\bpty\.spawn\b|\bOpen3\b|\bIO\.popen\b|\bshell_exec\s*\(|\bpassthru\s*\(|\bproc_open\s*\(|\bio\.popen\s*\(|(?<![.\w])(?:system|exec|popen)\s*\(/],
+  ["eval or Function", /(?<![.\w])eval\s*\(|\bnew Function\s*\(|(?<![.\w])Function\s*\(|\b__import__\s*\(|\bvm\.(?:run\w*|Script)\b|\bnew vm\./],
+  ["PowerShell Invoke-Expression", /Invoke-Expression|\biex\s/],
   ["pipe to a shell", /\|\s*(?:sudo\s+)?(?:sh|bash|zsh)\b/], ["decode then run", /base64\s+(?:-d|--decode)|\batob\s*\(/],
+  ["builds a module or global name to hide it", /require\(\s*["'][^"')]*["']\s*\+|\bglobalThis\s*\[|\bprocess\s*\[\s*["'`]\w+["'`]\s*\+|\[\s*["'](?:constructor|child_|ev)["']\s*\+/],
 ];
 const INJECTION = [
   ["tells the model to ignore earlier instructions", /ignore (?:all |any )?(?:previous|prior|above|earlier) instructions/i],
@@ -140,42 +176,51 @@ const LICENCES = [["MIT", /\bMIT License\b|Permission is hereby granted, free of
 
 /** Scans a checked-out directory. Pure: reads files, returns a list of findings. */
 export function scanDir(root, declared = "") {
-  const { files, symlinks, bytes, truncated } = walk(root);
+  const { files, symlinks: walked, skippedDirs, bytes, truncated } = walk(root);
+  const tree = gitTree(root);
+  const symlinks = [...new Set([...walked, ...tree.symlinks])];
+  const unread = [], unreadable = [];
   const R = { files: files.length, bytes, checks: [] };
   const add = (id, title, status, notes = []) => R.checks.push({ id, title, status, notes });
   // Network and process patterns are counted separately for code, for files that instruct an agent
   // (SKILL.md, agents, commands, rules) and for ordinary documentation. Only the first two are findings:
   // a README that shows `curl` in an example is not the kit calling the network.
-  const hits = { secrets: [], secretsSoft: [], netCode: [], netInstr: [], netDocs: 0, execCode: [], execInstr: [], execDocs: 0, injection: [], long: [] };
+  const hits = { secrets: [], secretsSoft: [], netCode: [], netInstr: [], netDocs: 0, execCode: [], execInstr: [], execDocs: 0, injection: [], long: [], huge: [] };
   const binaries = [];
   const hooks = []; const installScripts = []; let manifestKind = [];
 
   for (const f of files) {
     const p = join(root, f.rel); const ext = extname(f.rel).toLowerCase(); const name = basename(f.rel);
     if (BIN_EXT.has(ext)) { binaries.push(f.rel); continue; }
-    if (f.size > 0 && f.size <= LIMITS.fileBytes && !TEXT_EXT.has(ext) && isExecutableMagic(head(p))) { binaries.push(f.rel); continue; }
-    if (f.size > LIMITS.fileBytes || (!TEXT_EXT.has(ext) && name !== ".cursorrules" && name !== "Dockerfile")) continue;
-    let text; try { text = readFileSync(p, "utf8"); } catch { continue; }
-    const lines = text.split("\n");
-    const isCode = CODE_EXT.has(ext), isMd = ext === ".md" || ext === ".mdx" || name === ".cursorrules";
-    const instr = isMd && (name === "SKILL.md" || name === ".cursorrules" || ["AGENTS.md", "CLAUDE.md", "GEMINI.md"].includes(name) || /(^|\/)(agents|commands|skills|prompts|\.claude)\//.test(f.rel));
+    // the magic-byte check reads four bytes, so size is no reason to skip it
+    if (f.size > 0 && !TEXT_EXT.has(ext) && isExecutableMagic(head(p))) { binaries.push(f.rel); continue; }
+    if (!readsAsText(name, ext)) continue;
+    if (f.size > LIMITS.fileBytes) { unread.push(f.rel); continue; } // too big to read: said out loud, never passed quietly
+    let buf; try { buf = readFileSync(p); } catch { continue; }
+    const d = decode(buf); if (d.odd) { unreadable.push(f.rel); continue; }
+    const text = d.text;
+    const lines = text.split(/\r\n|\r|\n/);
+    const isCode = CODE_EXT.has(ext) || (ext === "" && text.startsWith("#!")), isMd = ext === ".md" || ext === ".mdx" || ext === ".mdc" || name === ".cursorrules";
+    const instr = isMd && (ext === ".mdc" || name === "SKILL.md" || name === ".cursorrules" || ["AGENTS.md", "CLAUDE.md", "GEMINI.md"].includes(name) || /(^|\/)(agents|commands|skills|prompts|\.claude|\.cursor)\//.test(f.rel));
     const bucket = isCode ? "Code" : instr ? "Instr" : "Docs";
     lines.forEach((full, i) => {
-      const ln = full.length > LIMITS.lineScan ? full.slice(0, LIMITS.lineScan) : full; // keep regex work bounded
       const at = `${safe(f.rel, 60)}:${i + 1}`;
       if (full.length > 2000 && isCode) hits.long.push(at);
-      for (const [label, re, strong] of SECRETS) {
-        const m = re.exec(ln);
-        if (!m || PLACEHOLDER.test(m[0])) continue;
-        // a loose "token = '...'" match in a test or example file is usually a fake; provider-shaped keys never get that pass
-        if (!strong && TESTISH.test(f.rel)) hits.secretsSoft.push(`${at} (${label})`); else hits.secrets.push(`${at} (${label})`);
-        break;
+      if (full.length > LIMITS.lineScan) hits.huge.push(at);
+      for (const ln of pieces(full)) {
+        for (const [label, re, strong] of SECRETS) {
+          const m = re.exec(ln);
+          if (!m || PLACEHOLDER.test(m[0])) continue;
+          // a loose "token = '...'" match in a test or example file is usually a fake; provider-shaped keys never get that pass
+          if (!strong && TESTISH.test(f.rel)) hits.secretsSoft.push(`${at} (${label})`); else hits.secrets.push(`${at} (${label})`);
+          break;
+        }
+        if (isCode || isMd) {
+          for (const [label, re] of NETWORK) if (re.test(ln)) { if (bucket === "Docs") hits.netDocs++; else hits[`net${bucket}`].push(`${at} (${label})`); break; }
+          for (const [label, re] of EXEC) if (re.test(ln)) { if (bucket === "Docs") hits.execDocs++; else hits[`exec${bucket}`].push(`${at} (${label})`); break; }
+        }
+        if (isMd) for (const [label, re, instrOnly] of INJECTION) if ((!instrOnly || instr) && re.test(ln)) { hits.injection.push(`${at} (${label})`); break; }
       }
-      if (isCode || isMd) {
-        for (const [label, re] of NETWORK) if (re.test(ln)) { if (bucket === "Docs") hits.netDocs++; else hits[`net${bucket}`].push(`${at} (${label})`); break; }
-        for (const [label, re] of EXEC) if (re.test(ln)) { if (bucket === "Docs") hits.execDocs++; else hits[`exec${bucket}`].push(`${at} (${label})`); break; }
-      }
-      if (isMd) for (const [label, re, instrOnly] of INJECTION) if ((!instrOnly || instr) && re.test(ln)) { hits.injection.push(`${at} (${label})`); break; }
     });
     if (name === "hooks.json" || (name === "settings.json" && /\.claude\//.test(f.rel)) || name === "plugin.json") {
       try {
@@ -226,7 +271,12 @@ export function scanDir(root, declared = "") {
   // oddities
   const odd = [];
   if (binaries.length) odd.push(`${binaries.length} compiled or binary file(s): ${binaries.slice(0, 4).map((b) => safe(b, 50)).join(", ")}`);
-  if (symlinks.length) odd.push(`${symlinks.length} symbolic link(s), not followed`);
+  if (symlinks.length) odd.push(`${symlinks.length} symbolic link(s), not followed: ${symlinks.slice(0, 3).map((s) => safe(s, 50)).join(", ")}`);
+  if (tree.submodules.length) odd.push(`${tree.submodules.length} git submodule(s), not fetched or read: ${tree.submodules.slice(0, 3).map((s) => safe(s, 50)).join(", ")}`);
+  if (skippedDirs.length) odd.push(`${skippedDirs.length} committed node_modules folder(s), not read: ${skippedDirs.slice(0, 3).map((s) => safe(s, 50)).join(", ")}`);
+  if (unread.length) odd.push(`${unread.length} text or code file(s) over ${LIMITS.fileBytes / 1e6} MB, not read: ${unread.slice(0, 3).map((s) => safe(s, 50)).join(", ")}`);
+  if (unreadable.length) odd.push(`${unreadable.length} file(s) that should be text but hold binary data or an unusual encoding, not read: ${unreadable.slice(0, 3).map((s) => safe(s, 50)).join(", ")}`);
+  if (hits.huge.length) odd.push(`${hits.huge.length} line(s) over ${LIMITS.lineScan} characters (read in pieces, but padding like this can hide something): ${hits.huge.slice(0, 3).join(", ")}`);
   if (hits.long.length) odd.push(`${hits.long.length} code line(s) over 2000 characters (possible minified or obfuscated code): ${hits.long.slice(0, 3).join(", ")}`);
   if (hits.injection.length) odd.push(`${hits.injection.length} instruction(s) in markdown that ask a model to act against the user: ${hits.injection.slice(0, 3).join(", ")}`);
   if (truncated) odd.push(`More than ${LIMITS.files} files; only the first ${LIMITS.files} were read`);
