@@ -98,7 +98,7 @@ must(css.status === 200 && (css.headers.get("Content-Type") ?? "").includes("tex
 r = await call("/admin");
 must(r.status === 200 && (await r.text()).includes("Sign in") && (await call("/admin")).headers.get("Content-Security-Policy").includes("default-src 'none'"), "signed out, /admin is the sign-in page inside the frame, with the app's strict policy");
 r = await call("/admin", { cookies: carol });
-must((await r.text()).includes("sign in again with organisation access"), "a member who is a maintainer is told how to get admin access");
+must(r.status === 302 && r.headers.get("Location") === "/auth/login?return=%2Fadmin", "a member who may be a maintainer is sent straight to the organisation sign-in, and back to /admin");
 r = await call("/admin", { cookies: admin });
 html = await r.text();
 must(r.status === 200 && html.includes("Catalogue admin") && html.includes("Live listings") && html.includes('class="adm-tabs"'), "a maintainer sees the admin page");
@@ -156,7 +156,7 @@ for (const [p, ck] of [["/profile", carol], ["/settings", carol], ["/collection"
   const body = await x.text();
   must(body.includes('src="/site.js?v=') && body.includes('data-app="https://praxikit.com"'), `${p} loads the site script and knows the app address`);
 }
-must((await (await call("/admin", { cookies: carol })).text()).includes('href="/auth/login">Sign in with organisation access'), "a member who is a maintainer gets a button to sign in with organisation access");
+must((await call("/admin", { cookies: carol })).headers.get("Location") === "/auth/login?return=%2Fadmin", "the redirect carries the page to come back to");
 must((await (await call("/settings", { cookies: carol })).text()).includes("Maintainer access") && !(await (await call("/settings", { cookies: admin })).text()).includes("Maintainer access"), "settings offers maintainer sign-in to members only");
 
 must(js0().includes('signin.href = signin.getAttribute("href") + "&return=" + encodeURIComponent(location.pathname + location.search)'), "the header's Sign in button remembers the page it was pressed on");

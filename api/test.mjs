@@ -212,5 +212,34 @@ must(!blob.includes("csecret") && !blob.includes(SECRET), "the client secret and
   must((await userSignIn("good-owner", { ...e2, ORG: "praxikit", TEAM: "other-team" })).me.role === "admin", "an owner needs no team");
 }
 
+// ---- a signed-in person who is not recognised as a maintainer: sent to the organisation sign-in once, never in a loop
+{
+  const e2 = { ...env, GITHUB_ORG_TOKEN: "orgtok" };
+  const signInAs = async (code, mode, e) => {
+    const login = await note(await call(`/auth/login${mode === "user" ? "?mode=user" : ""}`, { e }));
+    const loc = new URL(login.headers.get("Location"));
+    const cb = await note(await call(`/auth/callback?code=${code}&state=${loc.searchParams.get("state")}`, { e, cookies: { "__Host-praxikit-state": cookieValue(login, "__Host-praxikit-state") } }));
+    return cookieValue(cb, "__Host-praxikit-session");
+  };
+  // ordinary sign-in, the server cannot check membership by itself: straight to organisation sign-in, then back to the page
+  const plain = await signInAs("good-owner", "user", env);
+  for (const path of ["/admin", "/admin/updates", "/admin/notes", "/admin/requests"]) {
+    const r = await note(await call(path, { cookies: asSession(plain), e: env }));
+    must(r.status === 302 && r.headers.get("Location") === "/auth/login?return=" + encodeURIComponent(path), `${path}: an ordinary sign-in without the server's lookup is sent to the organisation sign-in`);
+  }
+  // after the organisation sign-in the person is an admin; one who is not a maintainer gets the page, not another redirect
+  const org = await signInAs("good-owner", "admin", env);
+  must((await call("/admin", { cookies: asSession(org), e: env })).status === 200, "after the organisation sign-in an owner reaches the admin page");
+  const orgMember = await signInAs("good-member", "admin", env);
+  const r2 = await note(await call("/admin", { cookies: asSession(orgMember), e: env }));
+  const t2 = await r2.text();
+  must(r2.status === 403 && t2.includes("No access") && t2.includes("could not check your membership by itself") && t2.includes("Sign in with organisation access"), "a non-maintainer who signed in with organisation access gets the No access page (no redirect loop), with the reason");
+  // the server can check: no redirect, no extra sentence; the button is still there
+  const member = await signInAs("good-member", "user", e2);
+  const r3 = await note(await call("/admin", { cookies: asSession(member), e: e2 }));
+  const t3 = await r3.text();
+  must(r3.status === 403 && t3.includes("No access") && !t3.includes("could not check") && t3.includes("/auth/login?return=%2Fadmin"), "when the server can check, a member sees No access without a redirect, and a way to sign in with organisation access");
+}
+
 if (failures.length) { console.error(failures.map((f) => "FAIL " + f).join("\n")); process.exit(1); }
 console.log("ok: admin API signs in with GitHub, admits owners and team members only, signs short sessions, refuses forged or cross-site requests, escapes everything and never exposes a token");

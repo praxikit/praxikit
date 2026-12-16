@@ -61,7 +61,7 @@ const edit = { url: "https://github.com/microsoft/playwright-mcp", name: "Playwr
 
 // ---- who can see the page
 must((await call("/admin/listings")).status === 200 && (await (await call("/admin/listings")).text()).includes("Sign in"), "signed out, the page asks to sign in");
-must((await call("/admin/listings", { cookies: user })).status === 403, "a plain signed-in user is refused");
+{ const r = await call("/admin/listings", { cookies: user }); must(r.status === 403 || (r.status === 302 && r.headers.get("Location").startsWith("/auth/login")), "a plain signed-in user is refused (or sent to the organisation sign-in)"); }
 const page = await call("/admin/listings", { cookies: admin });
 const html = await page.text();
 must(page.status === 200 && html.includes("Playwright MCP") && html.includes("I use it to test sites") && html.includes("mcp, testing"), "a maintainer sees the live listings with their fields");
@@ -133,7 +133,7 @@ must(loc(rr).endsWith("m=nopublish"), "without a dispatch token the edit is refu
   };
   const before = dispatches.length;
   must(!(await (await callU("/admin/updates")).text()).includes("Read what changed"), "without a sign-in the page shows nothing about the updates");
-  must((await callU("/admin/updates", { cookies: user })).status === 403, "a signed-in person who is not a maintainer cannot open the updates");
+  { const r = await callU("/admin/updates", { cookies: user }); must(r.status === 403 || (r.status === 302 && r.headers.get("Location").startsWith("/auth/login")), "a signed-in person who is not a maintainer cannot open the updates"); }
   const page = await (await callU("/admin/updates", { cookies: admin })).text();
   must(page.includes("Playwright MCP") && page.includes("compare/" + SHA + "..." + NEWEST) && page.includes('name="read"') && page.includes("1 listed kit has newer commits") && !page.includes(DISPATCH), "the page lists the kit that needs reading, links the changes, and counts the quiet ones");
   const form = { url: PW, commit: NEWEST, read: "yes" };

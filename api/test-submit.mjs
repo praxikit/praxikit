@@ -283,7 +283,8 @@ must(owner.cb.headers.get("Location") === "/admin", "the maintainer sign-in is u
   must(d.includes(`https://github.com/alice/good/commit/${SHA}`) && d.includes(`https://github.com/alice/good/blob/${SHA}/README.md`) && d.includes("View the README on GitHub") && d.includes("Recommended (by someone else)") && d.includes("@carol") && d.includes("Used it daily"), "the detail page shows owner, source, commit, README link and the note");
   must(d.includes("A small tool that does things") && !/<img src=x|<script|javascript:|evil.example/.test(d), "the README excerpt is shown as plain text");
   must((await call("/admin/submissions/999999", { cookies: owner.session })).status === 404 && (await call("/admin/submissions/abc", { cookies: owner.session })).status === 404, "unknown or malformed ids are 404");
-  must((await call(`/admin/submissions/${id}`, { cookies: carol.session })).status === 403 && (await call("/admin", { cookies: carol.session })).status === 403, "a plain submitter cannot see the queue or a submission");
+  const refused = (r) => r.status === 403 || (r.status === 302 && r.headers.get("Location").startsWith("/auth/login"));
+  must(refused(await call(`/admin/submissions/${id}`, { cookies: carol.session })) && refused(await call("/admin", { cookies: carol.session })), "a plain submitter cannot see the queue or a submission (refused, or sent to the organisation sign-in)");
   must((await (await call(`/admin/submissions/${id}`)).text()).includes("Sign in"), "signed out, the detail page asks for a sign-in");
 }
 
