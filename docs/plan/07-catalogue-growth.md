@@ -2,6 +2,9 @@
 
 **Why:** 31 kits (18 of them MCP configs) is too thin to market. Aim for about 150 read kits before Phase 8, across every kind, led by what is most used and most searched. Thousands is a different project: every kit is scanned and then read by a person, and that does not scale to thousands without breaking the promise.
 
+## README config blocks (added 2026-12-16)
+MCP candidate cards now show the config blocks from the README, one per agent, collapsed and marked as not run or tested. A maintainer comments `/configs 1,2` after the listing exists; the set-install-for workflow puts those blocks on the listing as `installFor`, only if the listing is still pinned to the commit the README was read at. Plain `/approve` adds none. Offered only when one agent is named above the block (Cursor, Codex, Gemini CLI, Claude Code; Claude Desktop is not Claude Code), the block looks like an MCP entry, fits 1,500 characters and 40 lines, and holds nothing secret-like. On nine real READMEs it offered a block for four; the rest had no config block, named no single agent, or were too long, and the card says how many were left out.
+
 ## Tiers
 1. **Read** (today): scanned, then read by a person. The only tier on the site for now.
 2. **Scanned, not yet read** (later, needs an owner decision and a wording change on About): shown only behind a toggle, never with the read mark. Built after about 100 read kits, fed by the same finder.

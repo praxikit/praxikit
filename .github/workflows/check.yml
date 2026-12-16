@@ -65,6 +65,7 @@ jobs:
           node site/install-prompt.test.mjs
           node site/install-for.test.mjs
           node scripts/candidates.test.mjs
+          node scripts/readme-config.test.mjs
           node kits/pitch-panel/tests/skill.test.mjs
       - name: actionlint on workflows and the security template (pinned, checksum verified)
         env:

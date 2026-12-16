@@ -1,0 +1,43 @@
+name: set-install-for
+run-name: "install blocks ${{ inputs.url }}"
+# Started by the candidate-decision workflow when a maintainer comments /configs on a card. Puts reviewed config blocks (copied from the README) on one listing.
+# Nothing is read from the repository here: the blocks must come from the listed repository at the commit the listing is pinned to, or nothing changes.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Repository link of the listing
+        required: true
+        type: string
+      install_for:
+        description: The blocks, as JSON keyed by agent
+        required: true
+        type: string
+      decided_by:
+        description: GitHub login of the maintainer
+        required: false
+        type: string
+permissions: {}
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Set the blocks and redeploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IN_URL: ${{ inputs.url }}
+          IN_BLOCKS: ${{ inputs.install_for }}
+        run: |
+          printf '%s' "$IN_BLOCKS" > "$RUNNER_TEMP/blocks.json"
+          bash scripts/publish-change.sh "listings: add reviewed config blocks to an entry (set-install-for workflow)" "site/listings.json" -- \
+            node scripts/listings.mjs install-for --url "$IN_URL" --json "$RUNNER_TEMP/blocks.json" --file site/listings.json
+          gh workflow run deploy.yml --ref main
+          echo "Done. The site is redeploying." >> "$GITHUB_STEP_SUMMARY"

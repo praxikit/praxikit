@@ -34,7 +34,7 @@ Built beyond the original brief: Cloudflare Worker and D1 app, GitHub sign-in, s
 **Tasks:** read the Worker, scanner, listings scripts and site generator for bugs; add a post-deploy smoke test (key pages 200, `/api/me`, `/healthz`, search index); a scheduled health check that alerts on a failed scheduled run; split `api/src/index.mjs` into modules; clear the stale Dependabot PRs (four are over four weeks old); tag and release keel 0.6.2 and 0.7.0; the live checks above, written into the progress log.
 **Checks:** all suites in `check.yml` green; smoke test green after a deploy; a fresh install of every kit exercised and logged.
 
-## Phase 6 — install like a package manager 🔶 (agent prompts and clean-install tests for our own kits done; installFor field done; README-extracted configs, /i/ links, what-I-installed file to do)
+## Phase 6 — install like a package manager 🔶 (agent prompts and clean-install tests for our own kits done; installFor field and README-extracted configs done; /i/ links, what-I-installed file to do)
 **Goal:** every kit page gives a ready-to-copy install command or prompt per agent (Claude Code, Cursor, Codex, Gemini CLI, others), and a copy-all path for a collection.
 **Tasks:** extend `installBy` (kit.json and listings) to cover each agent and kind; generate a "paste this prompt into your agent" variant; a way to list what you installed and update it; keep the not-endorsed caveat on third-party kits.
 **Checks:** the copied commands are tested in a clean environment per agent; the schema validates them. Our own kits are tested by `scripts/install-test.mjs` (workflow `install-test`); third-party listings are not installed by us, only scanned and read.
