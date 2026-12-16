@@ -324,7 +324,7 @@ export function scanUrl(text, declared = "") {
     const sha = cloneRepo(r.clone, join(tmp, "repo"));
     const result = scanDir(join(tmp, "repo"), declared);
     const c = renderComment({ page: r.page, sha, result, declared });
-    return { page: r.page, sha, label: c.label, text: c.text, owner: r.owner, repo: r.repo, found: foundOf(result) };
+    return { page: r.page, sha, label: c.label, text: c.text, owner: r.owner, repo: r.repo, found: foundOf(result), detail: result.checks.map((c) => ({ id: String(c.id), status: c.status, notes: c.notes.slice(0, 4).map((n) => safe(String(n), 140)) })) };
   } catch (e) {
     return { refusal: { label: "checks-failed", text: [MARKER, "### Automated checks", "", `Could not fetch ${safe(r.page, 90)} (${safe(String(e.stderr ?? e.message).split("\n")[0], 100)}). Is the repository public? Edit the issue to run the checks again.`].join("\n") } };
   } finally { rmSync(tmp, { recursive: true, force: true }); }

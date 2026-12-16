@@ -1,0 +1,22 @@
+# Growing the catalogue (decided 2026-12-16)
+
+**Why:** 31 kits (18 of them MCP configs) is too thin to market. Aim for about 150 read kits before Phase 8, across every kind, led by what is most used and most searched. Thousands is a different project: every kit is scanned and then read by a person, and that does not scale to thousands without breaking the promise.
+
+## Tiers
+1. **Read** (today): scanned, then read by a person. The only tier on the site for now.
+2. **Scanned, not yet read** (later, needs an owner decision and a wording change on About): shown only behind a toggle, never with the read mark. Built after about 100 read kits, fed by the same finder.
+
+## How candidates are found (built)
+- `find-candidates.yml` runs weekly (Monday) or by hand: GitHub topic searches per kind, filtered (licence, not archived, not a fork, pushed within a year, 100+ stars, under 100 MB), ranked (stars and forks on a log scale, recent work a little), then balanced by kind (MCP 40%, skills 25%, plugins 20%, agents, hooks, templates 5% each; a gap is filled by the best that remain).
+- Each pick is read with the same read-only scanner a listing uses and becomes one issue labelled `candidate`: a card short enough for a phone, with stars, licence, recency, the four "what it can touch" lines and the lines to look at. Nothing is run or installed.
+- Already listed, or already carded (open or closed), is never offered again.
+- Popularity ranks what is read first. It never replaces the scan or the read, and star counts can be bought, so a huge number is a reason to look, not to trust.
+
+## How a maintainer decides (built)
+Comment one line on the card, from the GitHub app or the web:
+- `/approve` lists it as shown. `/approve kind=skill tags=a,b why=One sentence` changes the type, tags or note.
+- `/skip` closes it and it is not offered again. `/later` keeps it open.
+`candidate-decision.yml` checks the commenter has write access to the repository, re-validates the card data, and starts the existing `add-listing` workflow (scan again, list only if the checks allow, redeploy). Runs from main only.
+
+## Not built yet
+Kind targets tuned from real search demand; the "scanned, not yet read" tier; summaries drafted for each card; a weekly count of cards waiting.

@@ -39,6 +39,9 @@ Built beyond the original brief: Cloudflare Worker and D1 app, GitHub sign-in, s
 **Tasks:** extend `installBy` (kit.json and listings) to cover each agent and kind; generate a "paste this prompt into your agent" variant; a way to list what you installed and update it; keep the not-endorsed caveat on third-party kits.
 **Checks:** the copied commands are tested in a clean environment per agent; the schema validates them.
 
+## Catalogue growth 🔶 (finder and review cards built; see `07-catalogue-growth.md`)
+**Goal:** about 150 read kits across every kind before marketing starts.
+
 ## Phase 7 — reach ⬜
 **Goal:** praxikit.com is found and shared.
 **Tasks:** per-kit titles, descriptions and share images; sitemap and structured data already exist, so verify them in Search Console; submit to relevant directories; contributor docs. Social marketing automation is Phase 8.
