@@ -910,3 +910,7 @@ button.is-busy::before, .btn.is-busy::before { content: ""; display: inline-bloc
 .log-more { margin-top: var(--s4); }
 .log-more > summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 .log-more[open] > summary { margin-bottom: var(--s3); }
+
+.ask { margin-top: var(--s4); }
+.ask > summary { cursor: pointer; font-weight: 600; font-size: var(--fs-lg); padding: var(--s2) 0; }
+.ask[open] > summary { margin-bottom: var(--s2); }

@@ -1022,8 +1022,8 @@ const HOWTO = {
   agent: "This is a set of agents. The author's README says where to put them.",
   hook: "This is a hook. The author's README says how to enable it, and what it runs.",
 };
-function howtoSection(l) {
-  return `<section class="howto" id="install"><h2>How to install</h2><p class="muted"><a href="../../i/${esc(LSLUG.get(l.url) ?? "listing")}/">Short install page</a>, for sharing</p><p>${esc(HOWTO[l.kind] ?? "Follow the install steps in the author's README.")} It is not in the Praxikit marketplace, so Praxikit does not install it for you.</p>${l.kind === "plugin" ? `<p class="muted">If the repository publishes a Claude Code marketplace (its README says so), this adds it; then run <code>/plugin</code> to choose the kit. If the README gives different steps, follow those.</p>${copyCmd(`/plugin marketplace add ${l.url.slice(19)}`)}` : ""}<h3>Or ask your agent</h3><p class="muted">Paste this into your agent. It reads the README at the commit Praxikit checked, tells you what it would do, and waits for your OK.</p>${promptTabs(l.name, (a) => agentPrompt(l, a))}${installForBlock(l.installFor, l)}<p><a class="btn ghost" href="${esc(l.url)}#readme" rel="noopener noreferrer">Open the README on GitHub</a></p></section>`;
+function howtoSection(l, compact = false) {
+  return `${compact ? '<div class="panel howto" id="install"><h2>Install</h2>' : '<section class="howto" id="install"><h2>How to install</h2>'}<p class="muted"><a href="../../i/${esc(LSLUG.get(l.url) ?? "listing")}/">Short install page</a>, for sharing</p><p>${esc(HOWTO[l.kind] ?? "Follow the install steps in the author's README.")} It is not in the Praxikit marketplace, so Praxikit does not install it for you.</p>${l.kind === "plugin" ? `<p class="muted">If the repository publishes a Claude Code marketplace (its README says so), this adds it; then run <code>/plugin</code> to choose the kit. If the README gives different steps, follow those.</p>${copyCmd(`/plugin marketplace add ${l.url.slice(19)}`)}` : ""}${compact ? '<details class="ask"><summary>Or ask your agent</summary>' : "<h3>Or ask your agent</h3>"}<p class="muted">Paste this into your agent. It reads the README at the commit Praxikit checked, tells you what it would do, and waits for your OK.</p>${promptTabs(l.name, (a) => agentPrompt(l, a))}${compact ? "</details>" : ""}${installForBlock(l.installFor, l)}<p><a class="btn ghost" href="${esc(l.url)}#readme" rel="noopener noreferrer">Open the README on GitHub</a></p>${compact ? "</div>" : "</section>"}`;
 }
 
 /** What the kit can touch, in four plain lines, from the saved check results. Nothing is shown for a listing without them. */
@@ -1044,23 +1044,26 @@ function listingPage(l, all) {
     .sort((p, q) => q.n - p.n || String(p.x.name).localeCompare(String(q.x.name))).slice(0, 4).map((r) => r.x);
   const flags = `${l.pick ? '<span class="cflag pick">My pick</span>' : ""}${isNew(l.added, TODAY) ? '<span class="cflag fresh">New</span>' : ""}`;
   const body = `<div class="wrap sec page-head"><p class="crumb"><a href="../../">Home</a> / <a href="../../kits/">Kits</a> / ${esc(KIND_LABEL[l.kind] ?? l.kind)}</p>
-<div class="prod">
-<div class="prod-cover">${coverLink({ kind: l.kind, name: l.name, flags, health: h ? h.score : null, plain: true })}
-<p class="actions"><a class="btn" href="${esc(l.url)}" rel="noopener noreferrer">View on GitHub</a>${APP ? saveLink(l.url, l.name, true) : ""}</p></div>
-<div class="prod-main">
+<div class="two has-head">
+<div class="kit-head"><div class="kit-cover">${coverLink({ kind: l.kind, name: l.name, flags, health: h ? h.score : null, plain: true })}</div><div class="kit-info">
 <h1>${esc(l.name)}</h1>
 <p class="meta-line">${d.badge}<span>by ${esc(l.author)}, not built by Praxikit · ${esc(KIND_LABEL[l.kind] ?? l.kind)} · <a href="../../compare/?k=${esc(lpath(l).slice(0, -1))}">Compare</a></span></p>
 <p class="lead">${esc(l.why)}</p>
 ${signals(l)}${tagChips(l, "../../")}
 <p class="asof">This report describes commit <a href="${esc(`${l.url}/commit/${l.commit}`)}" rel="noopener noreferrer"><code>${esc(l.commit.slice(0, 7))}</code></a>, ${byScan(l) ? `scanned automatically on ${esc(l.read)}. A person last read commit <a href="${esc(`${l.url}/commit/${l.readCommit}`)}" rel="noopener noreferrer"><code>${esc(l.readCommit.slice(0, 7))}</code></a>.` : `read on ${esc(l.read ?? l.added)}.`} Praxikit does not cover changes made to the repository after that commit.</p>
+<p class="actions"><a class="btn" href="${esc(l.url)}" rel="noopener noreferrer">View on GitHub</a>${APP ? saveLink(l.url, l.name, true) : ""}</p>
+</div></div>
+<div class="main-col">
 ${touchSection(l)}
 ${labelSection(l, d)}
-${howtoSection(l)}
 ${l.pick ? `<section><h2>Why I picked it</h2><p class="pick-note big">${esc(l.note)}</p><p class="muted">This is one of the owner's picks: a kit made by someone else that they use themselves.</p></section>` : `<section><h2>Why it is listed</h2><p>${esc(sourceWord(l))}. It was scanned automatically and read by a person before it was listed. Listing is not an endorsement.</p></section>`}
 ${healthSection(l)}
 <section><h2>What the review covers</h2>
 <p>The automatic check reads the repository without running or installing anything and reports its licence, secret-like strings, code that runs automatically, network access, binaries and hidden instructions. A person then reads the report. It never says a kit is safe: read the code before you give it access to anything that matters. <a href="../../policy/">How listings work</a>.</p></section>
-</div></div>
+</div>
+<aside class="side">${howtoSection(l, true)}</aside>
+</div>
+
 ${byAuthor.length ? `<section class="sec-inner"><h2>More from ${esc(l.author)}</h2><ul class="cards">${byAuthor.map((r) => card(r, "../../")).join("")}</ul></section>` : ""}
 ${related.length ? `<section class="sec-inner"><h2>Similar kits you may like</h2><ul class="cards">${related.map((r) => card(r, "../../")).join("")}</ul></section>` : ""}
 ${communityBlock(l.url)}</div>`;
@@ -1297,6 +1300,7 @@ function kitPage(k) {
   const log = recent;
   const latest = dateOf(k.changelog[0]?.head);
   const body = `<div class="wrap sec page-head"><p class="crumb"><a href="../../kits/">All kits</a> / ${esc(kindOf(k))}</p>
+<div class="two has-head">
 <div class="kit-head"><div class="kit-cover">${coverLink({ kind: k.kind, name: k.name, builtMark: true, plain: true })}</div><div class="kit-info">
 <h1>${esc(k.name)}</h1>
 <p class="meta-line">${badge(k)}${latest ? `<span>released ${esc(latest)}</span>` : ""}<span>${k.collections.map((c) => `<a href="../../c/${slug(c)}/">${esc(c)}</a>`).join(", ")}</span></p>
@@ -1304,7 +1308,6 @@ function kitPage(k) {
 ${tagChips(k, "../../")}
 ${APP ? `<p class="actions">${saveLink(`k/${k.name}/`, k.name, true)}</p>` : ""}
 </div></div>
-<div class="two">
 <div class="main-col">
 ${previewBlock(k)}
 ${adds.join("\n")}
@@ -1313,7 +1316,7 @@ ${trustBlock(k)}
 <section><h2>Honest limits</h2><ul class="limits">${k.limits.map((l) => `<li>${md(l)}</li>`).join("")}</ul></section>
 <section><h2>Changelog</h2>${log ? `<ol class="log">${log}</ol>${more}` : '<p class="muted">No changelog.</p>'}</section>
 </div>
-<aside class="side"><div class="panel"><h2>Install</h2><p class="muted"><a href="../../i/${esc(k.name)}/">Short install page</a>, for sharing</p>${installBlock(k)}${installForBlock(k.installFor)}<h2 class="ck-title">Or ask your agent</h2><p class="muted">Paste this into your agent. It reads the source, says what it would do and waits for your OK.</p>${promptTabs(k.name, (a) => agentPrompt({ name: k.name, kind: k.kind, url: `${REPO}/tree/main/kits/${k.name}`, commit: SHA, own: true }, a))}
+<aside class="side"><div class="panel"><h2>Install</h2><p class="muted"><a href="../../i/${esc(k.name)}/">Short install page</a>, for sharing</p>${installBlock(k)}${installForBlock(k.installFor)}<details class="ask"><summary>Or ask your agent</summary><p class="muted">Paste this into your agent. It reads the source, says what it would do and waits for your OK.</p>${promptTabs(k.name, (a) => agentPrompt({ name: k.name, kind: k.kind, url: `${REPO}/tree/main/kits/${k.name}`, commit: SHA, own: true }, a))}</details>
 <h2 class="ck-title">Update</h2><p class="muted">Already installed? Update with:</p>${copyCmd("/plugin marketplace update praxikit")}<p class="muted">then <code>/reload-plugins</code>. What changed in each release is in the changelog above.</p>
 <p class="side-links"><a href="${esc(REPO)}/tree/main/kits/${esc(k.name)}" rel="noopener noreferrer">Source on GitHub</a></p></div></aside>
 </div>
