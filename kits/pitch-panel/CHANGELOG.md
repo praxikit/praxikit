@@ -1,5 +1,8 @@
 # Changelog — pitch-panel
 
+## 0.2.3 — 2026-12-16
+- New: `README.md` inside the plugin folder: install, the six seats, and what it runs, reads, writes and sends. Directories that list a plugin read the plugin folder, and the kit README sat outside it. No change to how the plugin behaves.
+
 ## 0.2.2 — 2026-12-16
 - New: `INSTALLED.md` ships inside the plugin: what it adds, what runs by itself (nothing), what it reads and writes, and how to remove it. Generated from the manifest and the files, and checked in CI against what actually installs.
 

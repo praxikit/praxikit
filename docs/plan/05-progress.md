@@ -334,3 +334,7 @@ A repository now gets a card only if its file tree holds kit files (a plugin man
   node site/share.test.mjs -> ok
   node site/test.mjs, a11y, behaviour, links, edge, install-links -> ok
   ```
+
+### 2026-12-16 — Phase 7: Lighthouse after the share images, and directory drafts
+- Lighthouse 12.8.2 on the live site (phone profile). Home: performance 99, accessibility 100, best practices 100, SEO 100 (2026-11-16: 99, 100, 93, 100), so nothing is below the earlier scores and best practices is up. keel page 97/100/100/100 (LCP 2.3 s); a listing page 99/100/100/100; `/i/keel/` 99/100/100/66, where SEO 66 is the "is crawlable" audit failing on purpose, because the short install pages are noindex. A first run of the home page scored best practices and SEO as 0 because its `robots.txt` fetch failed during the run; a rerun was clean and `robots.txt` returns 200.
+- Directory drafts are in `08-directories.md`. Found two blockers for the Anthropic directory: neither plugin has a README of at least 40 words inside its plugin folder. MCP directories do not fit, because Praxikit has no MCP server. Nothing was submitted.

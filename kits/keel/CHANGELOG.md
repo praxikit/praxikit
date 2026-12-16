@@ -1,5 +1,8 @@
 # Changelog — keel
 
+## 0.8.2 — 2026-12-16
+- New: `README.md` inside the plugin folder: install, the commands, and what it runs, reads, writes and sends. Directories that list a plugin read the plugin folder, and the kit README sat outside it. No change to how the plugin behaves.
+
 ## 0.8.1 — 2026-12-16
 - New: `INSTALLED.md` ships inside the plugin: what it adds, what runs by itself, what it reads and writes, and how to remove it. Generated from the manifest and the files, and checked in CI against what actually installs.
 
