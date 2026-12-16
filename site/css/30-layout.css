@@ -141,18 +141,7 @@
   grid-template-rows: auto 1fr;
 }
 .side {
-  position: sticky;
-  top: 88px;
   order: 0;
-}
-/* a sticky box taller than the screen cannot be read to its end until the page ends: open prompts or a short screen make it a normal box */
-.side:has(details[open]) {
-  position: static;
-}
-@media (max-height: 760px) {
-.side {
-  position: static;
-}
 }
 }
 .main-col section {

@@ -112,7 +112,8 @@ must(recHtml.includes("<h2>Install</h2>") && recHtml.includes("not in the Praxik
     const two = h.indexOf('<div class="two has-head">'), head = h.indexOf('<div class="kit-head">'), main = h.indexOf('<div class="main-col">'), side = h.indexOf('<aside class="side">');
     must(two > 0 && head > two && main > head && side > main, label + " has the same layout: header, then the main column, with the install box in the side column");
     const box = h.slice(side, h.indexOf("</aside>", side));
-    must(box.includes("<h2>Install</h2>") && box.includes('<details class="ask">'), label + ": the install box is in the side column and the long agent prompt is collapsed");
+    must(box.includes("<h2>Install</h2>") && /Or ask your agent/.test(box) && !box.includes("<details"), label + ": the install box is in the side column, with the agent prompt open (nothing collapsed)");
+    must(!/\.side\s*\{[^}]*position:\s*sticky/.test(readFileSync(join(out, "style.css"), "utf8")), label + ": the side column is not sticky");
   }
 }
 must(recHtml.includes("What the check found") && recHtml.includes("42 files read") && recHtml.includes("Look closer") && recHtml.includes("3 lines &amp; more") && recHtml.includes("does not mean the kit is unsafe"), "a listing page shows what the check found, escaped, with the plain meaning of the words");
