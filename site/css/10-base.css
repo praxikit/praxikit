@@ -174,14 +174,8 @@ p {
 .crumb {
   margin-bottom: var(--s4);
 }
-html[data-admin] .top nav a.admin-tab {
-  display: inline-block;
-}
 html[data-in] .acct .signin {
   visibility: hidden;
-}
-html[data-in] .when-in {
-  display: inline;
 }
 html[data-in] .when-out {
   display: none;
