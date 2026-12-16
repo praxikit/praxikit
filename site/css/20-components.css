@@ -1279,3 +1279,9 @@ label.check {
 .cap-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
 .cap-top .byline { min-width: 0; }
 .cap-top .save-btn { margin: -8px -8px -8px 0; flex: none; }
+.cmd.prompt code::before { content: none; }
+.cmd.prompt code { font-size: .86rem; line-height: 1.55; }
+.prompt-tabs { margin: var(--s2) 0 var(--s4); }
+.collect-install { margin: var(--s5) 0 var(--s6); max-width: 60rem; }
+.cmd.prompt { align-items: flex-start; }
+.cmd.prompt button { align-self: flex-start; min-height: 40px; }

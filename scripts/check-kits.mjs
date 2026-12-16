@@ -44,6 +44,11 @@ for (const name of kitNames) {
   const strs = (a) => Array.isArray(a) && a.every((x) => typeof x === "string" && x);
   if (k.installBy !== undefined && !(Array.isArray(k.installBy) && k.installBy.length && k.installBy.every((t) => t && typeof t.tool === "string" && t.tool && strs(t.steps) && t.steps.length)))
     fail(name, "installBy must be a non-empty list of { tool, steps[], note? }");
+  if (Array.isArray(k.installBy)) {
+    const tools = k.installBy.map((t) => t?.tool);
+    if (new Set(tools).size !== tools.length) fail(name, "installBy lists the same tool twice");
+    for (const t of k.installBy) for (const step of t?.steps ?? []) if (typeof step === "string" && (step.length > 300 || /[\r\n]/.test(step))) fail(name, `an install step for ${t.tool} must be one line of at most 300 characters`);
+  }
   if (k.preview !== undefined && !(Array.isArray(k.preview) && k.preview.every((p) => p && typeof p.title === "string" && p.title && typeof p.body === "string" && p.body)))
     fail(name, "preview must be a list of { title, body, note? }");
   if (k.access !== undefined && !(k.access && strs(k.access.reads) && strs(k.access.writes) && typeof k.access.network === "string" && k.access.network))

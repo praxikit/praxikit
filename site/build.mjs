@@ -17,6 +17,7 @@ import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { deflateSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
+import { AGENTS, agentPrompt, collectionPrompt } from "./install-prompt.mjs";
 import { validateListing, validMetric, healthScore, isNew, fmtStars } from "./listings.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -790,6 +791,13 @@ ${body}
 
 const copyCmd = (c) => `<div class="cmd"><code>${esc(c)}</code><button type="button" data-copy>Copy</button></div>`;
 const install = (cmds) => cmds.map(copyCmd).join("\n");
+/** "Paste this into your agent": one tab per agent. `make(agentId)` returns the prompt text, or "" to leave that agent out. */
+const promptTabs = (key, make) => {
+  const t = AGENTS.map((a) => ({ a, text: make(a.id) })).filter((x) => x.text);
+  if (!t.length) return "";
+  const id = (i) => `ptab-${slug(key)}-${i}`;
+  return `<div data-tabs class="prompt-tabs"><div role="tablist" aria-label="Agent" class="tablist" hidden>${t.map((x, i) => `<button type="button" role="tab" id="${id(i)}" aria-controls="${id(i)}-p" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(x.a.name)}</button>`).join("")}</div>\n${t.map((x, i) => `<div role="tabpanel" id="${id(i)}-p" aria-labelledby="${id(i)}"><p class="tool-name">${esc(x.a.name)}</p><div class="cmd prompt"><code>${esc(x.text)}</code><button type="button" data-copy>Copy</button></div></div>`).join("")}</div>`;
+};
 const badge = (k) => `<span class="kind own">Built by Praxikit</span><span class="kind">${esc(kindOf(k))}</span><span class="ver">v${esc(k.version)}</span>`;
 
 // "same" | "newer" | "review" | "unreachable" per listing url, written daily by the listing-drift workflow; unknown values are ignored. An older file may say "changed": that means "review".
@@ -995,7 +1003,7 @@ const HOWTO = {
   hook: "This is a hook. The author's README says how to enable it, and what it runs.",
 };
 function howtoSection(l) {
-  return `<section class="howto" id="install"><h2>How to install</h2><p>${esc(HOWTO[l.kind] ?? "Follow the install steps in the author's README.")} It is not in the Praxikit marketplace, so Praxikit does not install it for you.</p>${l.kind === "plugin" ? `<p class="muted">If the repository publishes a Claude Code marketplace (its README says so), this adds it; then run <code>/plugin</code> to choose the kit. If the README gives different steps, follow those.</p>${copyCmd(`/plugin marketplace add ${l.url.slice(19)}`)}` : ""}<p><a class="btn ghost" href="${esc(l.url)}#readme" rel="noopener noreferrer">Open the README on GitHub</a></p></section>`;
+  return `<section class="howto" id="install"><h2>How to install</h2><p>${esc(HOWTO[l.kind] ?? "Follow the install steps in the author's README.")} It is not in the Praxikit marketplace, so Praxikit does not install it for you.</p>${l.kind === "plugin" ? `<p class="muted">If the repository publishes a Claude Code marketplace (its README says so), this adds it; then run <code>/plugin</code> to choose the kit. If the README gives different steps, follow those.</p>${copyCmd(`/plugin marketplace add ${l.url.slice(19)}`)}` : ""}<h3>Or ask your agent</h3><p class="muted">Paste this into your agent. It reads the README at the commit Praxikit checked, tells you what it would do, and waits for your OK.</p>${promptTabs(l.name, (a) => agentPrompt(l, a))}<p><a class="btn ghost" href="${esc(l.url)}#readme" rel="noopener noreferrer">Open the README on GitHub</a></p></section>`;
 }
 
 /** What the kit can touch, in four plain lines, from the saved check results. Nothing is shown for a listing without them. */
@@ -1197,7 +1205,7 @@ ${form}
 
 function collectionPage(c, kits) {
   const list = kits.filter((k) => k.collections.includes(c));
-  const body = `<div class="wrap sec page-head"><p class="crumb"><a href="../../kits/">All kits</a> / Collection</p><h1>${esc(c)}</h1><p class="lead">${plural(list.length, "kit")} in this collection.</p><ul class="cards">${list.map((k) => card(k, "../../")).join("")}</ul></div>`;
+  const body = `<div class="wrap sec page-head"><p class="crumb"><a href="../../kits/">All kits</a> / Collection</p><h1>${esc(c)}</h1><p class="lead">${plural(list.length, "kit")} in this collection.</p>${list.length ? `<section class="collect-install"><h2>Install the whole collection</h2><p class="muted">Paste this into your agent. It goes through the kits one at a time and waits for your OK on each.</p>${promptTabs(`collection-${c}`, (ag) => collectionPrompt(list.map((k) => ({ name: k.name, kind: k.kind, url: `${REPO}/tree/main/kits/${k.name}`, commit: SHA })), ag))}</section>` : ""}<ul class="cards">${list.map((k) => card(k, "../../")).join("")}</ul></div>`;
   return page({ title: `${c} — Praxikit`, depth: 2, body, description: `Praxikit kits in the ${c} collection.` });
 }
 
@@ -1262,7 +1270,8 @@ ${trustBlock(k)}
 <section><h2>Honest limits</h2><ul class="limits">${k.limits.map((l) => `<li>${md(l)}</li>`).join("")}</ul></section>
 <section><h2>Changelog</h2>${log ? `<ol class="log">${log}</ol>${more}` : '<p class="muted">No changelog.</p>'}</section>
 </div>
-<aside class="side"><div class="panel"><h2>Install</h2>${installBlock(k)}<h2 class="ck-title">Update</h2><p class="muted">Already installed? Update with:</p>${copyCmd("/plugin marketplace update praxikit")}<p class="muted">then <code>/reload-plugins</code>. What changed in each release is in the changelog above.</p>
+<aside class="side"><div class="panel"><h2>Install</h2>${installBlock(k)}<h2 class="ck-title">Or ask your agent</h2><p class="muted">Paste this into your agent. It reads the source, says what it would do and waits for your OK.</p>${promptTabs(k.name, (a) => agentPrompt({ name: k.name, kind: k.kind, url: `${REPO}/tree/main/kits/${k.name}`, commit: SHA, own: true }, a))}
+<h2 class="ck-title">Update</h2><p class="muted">Already installed? Update with:</p>${copyCmd("/plugin marketplace update praxikit")}<p class="muted">then <code>/reload-plugins</code>. What changed in each release is in the changelog above.</p>
 <p class="side-links"><a href="${esc(REPO)}/tree/main/kits/${esc(k.name)}" rel="noopener noreferrer">Source on GitHub</a></p></div></aside>
 </div>
 ${communityBlock(`k/${k.name}/`)}</div>`;
