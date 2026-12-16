@@ -55,6 +55,7 @@ jobs:
           node --no-warnings api/test-requests.mjs
           node --no-warnings api/test-notify.mjs
           node --no-warnings api/test-hardening.mjs
+          node --no-warnings api/test-progress.mjs
           node site/a11y.test.mjs
           node site/behaviour.test.mjs
           node site/links.test.mjs

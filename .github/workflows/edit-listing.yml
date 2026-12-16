@@ -1,4 +1,5 @@
 name: edit-listing
+run-name: "edit ${{ inputs.url }}"
 # Started by the admin app for a signed-in maintainer. Changes the wording of one existing listing (name, card text, tags, the owner's note).
 # It never changes what was reviewed (the repository, the commit or the checks) and never reads the repository itself.
 on:

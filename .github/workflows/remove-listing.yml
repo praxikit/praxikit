@@ -1,4 +1,5 @@
 name: remove-listing
+run-name: "remove ${{ inputs.url }}"
 # Owner only: take a listing off the catalogue and record it in the public log (docs/removals.md).
 # Running a workflow needs write access to the repository. Nothing from the removed repository is read.
 on:
