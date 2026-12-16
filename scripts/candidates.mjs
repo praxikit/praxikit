@@ -48,6 +48,35 @@ export function classify(repo, foundBy = "") {
   return KINDS.includes(foundBy) ? foundBy : "";
 }
 
+// ---------- what is inside ----------
+/** File patterns that make a repository a kit of some kind. Matched against paths from the repository's file tree (no files are downloaded). */
+const MARKERS = [
+  ["plugin", "a plugin manifest", /(^|\/)\.claude-plugin\/(plugin|marketplace)\.json$/],
+  ["skill", "SKILL.md", /(^|\/)SKILL\.md$/i],
+  ["mcp", "an MCP config", /(^|\/)(\.mcp\.json|mcp\.json|server\.json|smithery\.yaml)$/],
+  ["agent", "agent files", /(^|\/)(\.claude\/)?agents\/(?!README)[^/]+\.md$/],
+  ["hook", "hook config", /(^|\/)(hooks\/hooks\.json|\.claude\/hooks\/[^/]+)$/],
+  ["template", "rules or command files", /(^|\/)(\.cursorrules|\.cursor\/rules\/[^/]+\.mdc|\.claude\/commands\/[^/]+\.md)$/],
+];
+const ORDER = ["plugin", "skill", "mcp", "agent", "hook", "template"];
+
+/** What kit files a repository holds, from its file paths: { kinds: Map(kind -> count), evidence: [short plain labels] }. Empty kinds means it does not look like a kit. */
+export function kitContents(paths) {
+  const kinds = new Map(), evidence = [];
+  for (const [kind, label, re] of MARKERS) {
+    const n = paths.filter((p) => typeof p === "string" && re.test(p)).length;
+    if (n) { kinds.set(kind, n); evidence.push(n > 1 ? `${label} (${n})` : label); }
+  }
+  return { kinds, evidence, count: [...kinds.values()].reduce((a, b) => a + b, 0), total: paths.length };
+}
+
+/** The topic guess when the files back it up, otherwise the strongest kind the files show. "" when there are no kit files. */
+export function chooseKind(topicKind, contents) {
+  if (!contents.kinds.size) return "";
+  if (topicKind && contents.kinds.has(topicKind)) return topicKind;
+  return ORDER.find((k) => contents.kinds.has(k)) ?? "";
+}
+
 /** Why a repository is not offered, or "" when it is. `seen` is a Set of lowercase owner/repo keys already listed or already carded. */
 export function skipReason(repo, { now = Date.now(), minStars = 100, seen = new Set(), maxAgeDays = 365, maxKb = 2000000 } = {}) {
   if (!repo || typeof repo.html_url !== "string" || !GITHUB_REPO.test(repo.html_url)) return "not a GitHub repository link";
@@ -96,7 +125,7 @@ const stars = (n) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` :
 export function markerOf(c) { return `<!-- praxikit-candidate ${JSON.stringify({ url: c.url, name: c.name, kind: c.kind, why: c.why, tags: c.tags, sha: c.sha })} -->`; }
 
 /** `c` = { repo, kind, scan }. `scan` is scanUrl's result (or null / { refusal }). Short, one screen on a phone. */
-export function buildCard({ repo, kind, scan }, now = Date.now()) {
+export function buildCard({ repo, kind, scan, evidence = [], count = 0, total = 0 }, now = Date.now()) {
   const name = plainText(repo.name, 60) || plainText(repo.full_name, 60);
   const tags = (repo.topics ?? []).map((t) => String(t).toLowerCase().replace(/[^a-z0-9-]/g, "")).filter(Boolean).slice(0, 6);
   const why = plainText(repo.description, 200) || `${name} by ${plainText(repo.owner?.login, 40)}`;
@@ -106,7 +135,9 @@ export function buildCard({ repo, kind, scan }, now = Date.now()) {
   const L = [];
   L.push(`**${name}** by ${plainText(repo.owner?.login, 40)}`);
   L.push(`${KIND_NAME[kind] ?? kind} · ${stars(repo.stargazers_count ?? 0)} stars · ${plainText(repo.license?.spdx_id, 20)} · last push ${Number.isFinite(age) ? (age === 0 ? "today" : age === 1 ? "yesterday" : `${age} days ago`) : "unknown"}`);
-  L.push("", `It says: ${why}`, "", repo.html_url, "");
+  L.push("", `It says: ${why}`);
+  if (evidence.length) L.push(`Kit files found: ${evidence.slice(0, 4).map((e) => plainText(e, 40)).join(", ")}${count && total ? `, ${count} of ${total} files in the repository` : ""}`);
+  L.push("", repo.html_url, "");
   if (found) {
     const by = Object.fromEntries(found.checks.map((c) => [c.id, c]));
     L.push(`**Read-only checks** on commit ${sha}. Nothing was run or installed.`);
