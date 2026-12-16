@@ -15,7 +15,7 @@ must(why({ pushed_at: "2025-06-01T00:00:00Z" }) !== "" && why({ pushed_at: "" })
 must(why({}, { seen: new Set(["acme/tool"]) }) !== "" && why({ html_url: "https://github.com/ACME/Tool/" }, { seen: new Set(["acme/tool"]) }) !== "", "already listed or carded is not offered again, whatever the case");
 must(why({ html_url: "https://evil.example/acme/tool" }) !== "" && why({ html_url: "https://github.com/acme/tool\nrun" }) !== "" && skipReason(null) !== "", "only plain GitHub repository links pass");
 
-must(why({ size: 355000 }) !== "" && why({ size: 355000 }, { maxKb: 500000 }) === "" && why({ size: 900 }) === "", "a repository too large to scan (an app, not a kit) is not offered");
+must(why({ size: 355000 }) === "" && why({ size: 3000000 }) !== "" && why({ size: 3000000 }, { maxKb: 5000000 }) === "", "a large repository is offered; only an absurd history size is not");
 
 // kind and rank
 must(classify(repo()) === "mcp" && classify(repo({ topics: ["claude-code-plugin"] })) === "plugin" && classify(repo({ topics: ["agent-skills"] })) === "skill" && classify(repo({ topics: ["cursor-rules"] })) === "template", "topics decide the kind");

@@ -260,3 +260,6 @@ Audit with the unslop checklist (heydamir/unslop, CC BY 4.0) plus a browser swee
 - A real dry run (nothing opened) found 295 eligible repositories from 12 topic searches. The first run ranked 100 MB to 600 MB apps first, which the scanner refuses, so the finder now skips anything over 100 MB.
 - `scanUrl` now also returns the first notes per check, so a card can show the lines to look at.
 - Not run for real yet: opening cards on the live repository is the owner's call.
+
+## 2026-12-16 - Large repositories are scanned, not refused (branch `scan-large-repos`)
+The scanner refused anything GitHub reported over 100 MB, but that number is the whole history and the clone is shallow, so good kits inside big repositories were turned away. Now: the API-size gate is only a 2 GB sanity bound; the clone gets 5 minutes; a checkout over 100 MB is flagged (not failed) with how much was read; the 3000-file cap still applies and is already reported as "only the first 3000 were read". Workflow timeouts raised to match. A real 327 MB repository scanned in about 3 minutes from here, read 3000 files and flagged partial coverage. The finder no longer skips large repositories.

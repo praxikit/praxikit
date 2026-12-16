@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseIssue, repoUrl, scanDir, renderComment, renderRefusal, overall, safe, foundOf, MARKER } from "./check-submission.mjs";
+import { parseIssue, repoUrl, scanDir, renderComment, renderRefusal, overall, safe, foundOf, LIMITS, MARKER } from "./check-submission.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const failures = [];
@@ -131,6 +131,10 @@ must(noteText(rin, "instructions").includes("skills/s/SKILL.md:5"), "and names t
 // ---- evasions found in the 2026-12-14 review: each used to pass as "nothing found"
 {
   const kit = (name, files) => { const d = join(tmp, name); put(d, "LICENSE", MIT); for (const [rel, text] of Object.entries(files)) put(d, rel, text); return d; };
+  // a large checkout is flagged for a person to look at, not failed, and says how much was not read
+  { const was = LIMITS.repoBytes; LIMITS.repoBytes = 100; const d = kit("large", { "a.md": "x".repeat(300) });
+    const r = scanDir(d); LIMITS.repoBytes = was;
+    must(status(r, "size") === "flag" && /Large repository/.test(noteText(r, "size")) && overall(r.checks) === "checks-flagged", "a repository over the size limit is flagged for a person, not failed"); }
   const flagsOf = (d) => scanDir(d).checks.filter((c) => c.status !== "pass").map((c) => c.id);
   const oddNote = (d) => noteText(scanDir(d), "odd");
 
