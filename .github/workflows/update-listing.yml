@@ -68,6 +68,10 @@ jobs:
           DIR: ${{ runner.temp }}/listing
         run: |
           cat "$DIR/comment.md" >> "$GITHUB_STEP_SUMMARY"
+          if grep -q "already at the newest commit" "$DIR/comment.md"; then
+            echo "Already up to date. Nothing to change." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           if [ "$STATUS" != "ok" ]; then
             echo "Not updated. The reason is in the job summary."
             exit 1

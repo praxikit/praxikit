@@ -792,6 +792,8 @@ async function route(request, env) {
       const need = live.filter((l) => drift[l.url] === "review").slice(0, 12);
       quiet = live.filter((l) => drift[l.url] === "newer").length;
       rows = await Promise.all(need.map(async (l) => ({ ...l, latest: await latestCommit(env, parseRepo(l.url)) })));
+      // The saved drift list can lag behind an update that just landed; a kit already at the newest commit is not shown.
+      rows = rows.filter((r) => !r.latest || r.latest !== r.commit);
     } catch (e) { error = e instanceof UserError ? e.message : "The updates could not be loaded."; }
     const runs = await changeRuns(env), html = updatesPage({ session: s, rows, quiet, error, flash: flashOf(url), canPublish: publishingConfigured(env), runs });
     return send(runs.some(inFlight) ? withRefresh(html, "/admin/updates") : html);
