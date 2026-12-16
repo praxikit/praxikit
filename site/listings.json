@@ -122,16 +122,16 @@
     "kind": "mcp",
     "source": "recommended",
     "added": "2026-11-17",
-    "commit": "e1dc4b18dbb948921da37f3d4224a628730b43b0",
-    "checks": "checks-flagged",
     "tags": [
       "reference",
       "memory",
       "web",
       "files"
     ],
+    "commit": "172e0d52ae4add9ce7bbade3bfa842fce34157ce",
+    "checks": "checks-flagged",
     "found": {
-      "files": 414,
+      "files": 495,
       "checks": [
         {
           "id": "shape",
@@ -145,8 +145,8 @@
         },
         {
           "id": "secrets",
-          "status": "pass",
-          "note": ""
+          "status": "flag",
+          "note": "1 credential-looking string s in test or example files, values hidden. They are usually fakes a person should confirm:"
         },
         {
           "id": "autorun",
@@ -156,17 +156,17 @@
         {
           "id": "network",
           "status": "flag",
-          "note": "292 line s in code that look like network access:"
+          "note": "395 lines in code that look like network access:"
         },
         {
           "id": "exec",
           "status": "flag",
-          "note": "108 line s in code:"
+          "note": "137 lines in code:"
         },
         {
           "id": "instructions",
           "status": "flag",
-          "note": "6 line s in skill, agent, command or rules files that tell an agent to use the network or run programs:"
+          "note": "7 lines in skill, agent, command or rules files that tell an agent to use the network or run programs:"
         },
         {
           "id": "odd",
@@ -174,7 +174,8 @@
           "note": ""
         }
       ]
-    }
+    },
+    "read": "2026-12-16"
   },
   {
     "name": "Postgres MCP Pro",
