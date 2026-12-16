@@ -32,3 +32,15 @@
   ```
 - Decision: the month guard is a ledger of sessions (no child processes: a test forbids them in the scripts). /keel:report --write-month-cache sets the baseline; the footer updates its own session.
 - Open: not yet tried inside a live session after install (hooks fire from the installed plugin); the router's log starts empty, so it follows the rubric until about five outcomes per kind exist.
+
+### 2026-12-16 — Phase 3 passed (v0.8.0)
+- Fresh install of 0.7.0 checked first (plugin loaded from its folder into an empty project with `claude -p`): SessionStart, UserPromptSubmit and both Stop hooks ran with exit 0 and the footer printed. The session-start text is about 1.8 KB, not the 7 KB METHOD.md. The sub-agent guard was fed by hand (refuses no model, allows a model, a Keel agent and a fork); it was not run inside a live session.
+- Built: lib/roles.mjs (lead, worker, scout, top: checked, turned into ladder, tiers and models), init.mjs and `/keel:init`, lib/suggest.mjs (four rules, once per session, switch `defaults.suggest`), footer tip. Tips go in the footer message, which the model does not read.
+- Decision: "memory" is not a model role. Memory is the files (`.keel/handoff.md`, the plan); the money is in re-reading a long context, so the lead role covers planning and hand-off and the saving comes from `/keel:handoff`.
+- Decision: Keel cannot set the session's own model; init prints which `/model` fits each role.
+- Checks run:
+  ```
+  node kits/keel/tests/roles.test.mjs -> ok
+  node kits/keel/tests/{efficiency,report,cost,status,drift}.test.mjs -> ok
+  node scripts/check-kits.mjs -> ok: 2 kit(s) valid
+  ```
