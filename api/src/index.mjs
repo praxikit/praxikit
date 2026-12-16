@@ -129,6 +129,22 @@ const back = (path, code) => send("", { status: 303, location: code ? `${path}?m
 const flashOf = (url) => FLASH[url.searchParams.get("m")] ?? "";
 const listed = (env) => (key) => alreadyListed(env, key);
 
+/**
+ * A signed-in person who is not a maintainer opens a maintainer page (GET only).
+ * - The server cannot check membership itself (no usable GITHUB_ORG_TOKEN) and the person signed in the ordinary way: send them
+ *   straight to the organisation sign-in and back, once. That sign-in is marked in the session (org: 1), so a person who really
+ *   is not a maintainer is not sent round again.
+ * - Otherwise: the "No access" page, with a button for the organisation sign-in. When the server could not check by itself, it says so,
+ *   so it does not read as if the account were wrong.
+ */
+function notMaintainer(request, env, s, what) {
+  const tok = env.GITHUB_ORG_TOKEN;
+  const auto = tok && !String(tok).startsWith("REPLACE");
+  if (!auto && !s.org) return send("", { status: 302, location: "/auth/login?return=" + encodeURIComponent(hereOf(request)) });
+  const why = auto ? "" : " The site could not check your membership by itself on your normal sign-in, which is why it asked for organisation access.";
+  return send(messagePage("No access", `You are signed in as @${s.sub}, but only owners of ${env.ORG} and members of ${env.ORG}/${env.TEAM} can ${what}. If you are one of them, ask an owner to add you to the team, then sign in again.${why}`, false, { href: "/auth/login?return=" + encodeURIComponent(hereOf(request)), text: "Sign in with organisation access" }), { status: 403 });
+}
+
 /** Approving, rejecting, retrying: maintainers only, from this site, with a recent sign-in. Returns a Response to stop, or null to go on. */
 function gate(request, env, s) {
   if (!s) return send(signInPage(), { status: 401 });
@@ -495,7 +511,7 @@ async function notesAdmin(request, env, url, path, method) {
   const store = storeFor(env);
   if (path === "/admin/notes" && method === "GET") {
     if (!s) return send(signInPage("", { return: "/admin/notes" }));
-    if (s.role !== "admin") return send(messagePage("No access", "Only maintainers can review notes.", false), { status: 403 });
+    if (s.role !== "admin") return notMaintainer(request, env, s, "review notes");
     if (!store) return send(messagePage("Not open yet", "This app has no database connected yet.", false), { status: 503 });
     return send(notesAdminPage({ session: s, rows: await store.notesToReview(), flash: FLASH_ACCOUNT[url.searchParams.get("m")] ?? "" }));
   }
@@ -570,7 +586,7 @@ async function requestsAdmin(request, env, url, path, method) {
   const s = await sessionOf(request, env), store = storeFor(env);
   if (path === "/admin/requests" && method === "GET") {
     if (!s) return send(signInPage("", { return: "/admin/requests" }));
-    if (s.role !== "admin") return send(messagePage("No access", "Only maintainers can review requests.", false), { status: 403 });
+    if (s.role !== "admin") return notMaintainer(request, env, s, "review requests");
     if (!store) return send(messagePage("Not open yet", "This app has no database connected yet.", false), { status: 503 });
     return send(requestsAdminPage({ session: s, rows: await store.requestsToReview(), flash: FLASH_REQUESTS[url.searchParams.get("m")] ?? "" }));
   }
@@ -721,7 +737,7 @@ async function route(request, env) {
     } catch {
       return send(signInPage("Sign-in could not be completed. Try again in a moment."), { status: 502, cookies: [clearState] });
     }
-    const session = await signToken({ sub: user.login, id: user.id, role: who.role, via: who.via ?? "", iat: Date.now(), exp: Date.now() + SESSION_SECONDS * 1000 }, env.SESSION_SECRET);
+    const session = await signToken({ sub: user.login, id: user.id, role: who.role, via: who.via ?? "", ...(mode === "admin" ? { org: 1 } : {}), iat: Date.now(), exp: Date.now() + SESSION_SECONDS * 1000 }, env.SESSION_SECRET);
     const carried = mode === "user" ? cleanRepo(parseCookies(request.headers.get("Cookie"))[NEXT_COOKIE]) : "";
     const savedItem = mode === "user" ? cleanItem(safeDecode(parseCookies(request.headers.get("Cookie"))[SAVE_COOKIE])) : "";
     const back0 = cleanReturn(safeDecode(parseCookies(request.headers.get("Cookie"))[RETURN_COOKIE]));
@@ -770,7 +786,7 @@ async function route(request, env) {
   if (path === "/admin" && method === "GET") {
     const s = await sessionOf(request, env);
     if (!s) return send(signInPage("", { return: hereOf(request) }));
-    if (s.role !== "admin") return send(messagePage("No access", `You are signed in as @${s.sub}, but only owners of ${env.ORG} and members of ${env.ORG}/${env.TEAM} can maintain the catalogue. If you are one of them, sign in again with organisation access. Ask an owner to add you to the team, then sign in again.`, false, { href: "/auth/login", text: "Sign in with organisation access" }), { status: 403 });
+    if (s.role !== "admin") return notMaintainer(request, env, s, "maintain the catalogue");
     let queueError = "", subs = null;
     const store = storeFor(env);
     let recent = [], noteCount = 0, requestCount = 0, updateCount = 0;
@@ -785,7 +801,7 @@ async function route(request, env) {
   if (path === "/admin/updates" && method === "GET") {
     const s = await sessionOf(request, env);
     if (!s) return send(signInPage("", { return: hereOf(request) }));
-    if (s.role !== "admin") return send(messagePage("No access", "Only maintainers can manage listings.", false), { status: 403 });
+    if (s.role !== "admin") return notMaintainer(request, env, s, "manage listings");
     let rows = [], quiet = 0, error = "";
     try {
       const live = await fetchListings(env), drift = await driftOf(env, request);
@@ -803,7 +819,7 @@ async function route(request, env) {
   if (path === "/admin/listings" && method === "GET") {
     const s = await sessionOf(request, env);
     if (!s) return send(signInPage("", { return: hereOf(request) }));
-    if (s.role !== "admin") return send(messagePage("No access", "Only maintainers can manage listings.", false), { status: 403 });
+    if (s.role !== "admin") return notMaintainer(request, env, s, "manage listings");
     let listings = [], error = "";
     try { listings = await fetchListings(env); } catch (e) { error = e instanceof UserError ? e.message : "The listings could not be loaded."; }
     const runs = await changeRuns(env), html = listingsPage({ session: s, listings, error, flash: flashOf(url), canPublish: publishingConfigured(env), runs });
@@ -815,7 +831,7 @@ async function route(request, env) {
   if (detail && method === "GET") {
     const s = await sessionOf(request, env);
     if (!s) return send(signInPage("", { return: hereOf(request) }));
-    if (s.role !== "admin") return send(messagePage("No access", "Only maintainers can see submissions.", false), { status: 403 });
+    if (s.role !== "admin") return notMaintainer(request, env, s, "see submissions");
     const store = storeFor(env);
     if (store) { try { await syncPublishing(env, store, listed(env)); await syncScans(env, store); } catch { /* the page still works without a refresh */ } }
     const row = store ? await refreshCommit(env, store, await store.get(Number(detail[1]))) : null;

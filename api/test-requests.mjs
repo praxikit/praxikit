@@ -83,7 +83,7 @@ must((await post("/requests/need", dave, { id: "1" })).headers.get("Location") =
 
 // ---- the maintainers' review
 must((await call("/admin/requests")).status === 200 && (await text(await call("/admin/requests"))).includes("Sign in"), "the review page asks for a sign-in");
-must((await call("/admin/requests", { cookies: carol })).status === 403, "a member cannot open it");
+{ const r = await call("/admin/requests", { cookies: carol }); must(r.status === 403 || (r.status === 302 && r.headers.get("Location").startsWith("/auth/login")), "a member cannot open it"); }
 html = await text(await call("/admin/requests", { cookies: admin }));
 must(html.includes(ASK.title) && html.includes("@carol") && html.includes('value="solve"'), "a maintainer sees it with the person and the choices");
 must((await text(await call("/admin", { cookies: admin }))).includes('href="/admin/requests">Requests <span class="n">1</span>'), "and the admin page counts what is waiting");

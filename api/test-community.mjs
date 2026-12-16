@@ -109,7 +109,7 @@ must(rows("SELECT * FROM notes WHERE user_id = 3").length === 1 && (await item(c
 
 // ---- the maintainers' review
 must((await call("/admin/notes")).status === 200 && (await (await call("/admin/notes")).text()).includes("Sign in"), "the review page asks for a sign-in");
-must((await call("/admin/notes", { cookies: carol })).status === 403, "a member cannot open it");
+{ const r = await call("/admin/notes", { cookies: carol }); must(r.status === 403 || (r.status === 302 && r.headers.get("Location").startsWith("/auth/login")), "a member cannot open it"); }
 const page = await (await note(await call("/admin/notes", { cookies: admin }))).text();
 must(page.includes("Updated.") && page.includes("@carol") && page.includes('name="action" value="approve"'), "a maintainer sees the waiting note with the person");
 const noteId = rows("SELECT id FROM notes WHERE user_id = 3")[0].id;
