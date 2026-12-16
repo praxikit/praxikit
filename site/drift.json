@@ -19,7 +19,7 @@
   "https://github.com/makenotion/notion-mcp-server": "newer",
   "https://github.com/MarkusPfundstein/mcp-obsidian": "same",
   "https://github.com/microsoft/playwright-mcp": "same",
-  "https://github.com/modelcontextprotocol/servers": "review",
+  "https://github.com/modelcontextprotocol/servers": "same",
   "https://github.com/obra/superpowers": "review",
   "https://github.com/obsidianmd/obsidian-skills": "review",
   "https://github.com/OthmanAdi/planning-with-files": "review",
