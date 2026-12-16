@@ -1,5 +1,5 @@
 // The finder's rules and the card. No network: repositories are fixtures.
-import { classify, skipReason, score, pickBatch, plainText, buildCard, readMarker, parseCommand, keyOf, QUOTA, KINDS } from "./candidates.mjs";
+import { kitContents, chooseKind, classify, skipReason, score, pickBatch, plainText, buildCard, readMarker, parseCommand, keyOf, QUOTA, KINDS } from "./candidates.mjs";
 let bad = 0;
 const must = (c, m) => { if (!c) { bad++; console.error("FAIL " + m); } };
 const now = Date.parse("2026-12-16");
@@ -23,6 +23,16 @@ must(classify(repo({ topics: [] }), "skill") === "skill" && classify(repo({ topi
 must(score(repo({ stargazers_count: 60000 }), now) > score(repo({ stargazers_count: 600 }), now), "more stars rank higher");
 must(score(repo({ stargazers_count: 1000, pushed_at: "2026-12-14T00:00:00Z" }), now) > score(repo({ stargazers_count: 1000, pushed_at: "2026-01-01T00:00:00Z" }), now), "recent work ranks a little higher");
 must(score(repo({ stargazers_count: 2000 }), now) < score(repo({ stargazers_count: 200000 }), now) && score(repo({ stargazers_count: 200000 }), now) - score(repo({ stargazers_count: 2000 }), now) < 25, "stars count on a log scale");
+
+// kit files decide whether a repository is a kit at all, and what kind
+const kc = (...p) => kitContents(p);
+must(kc("src/index.ts", "README.md", "package.json").kinds.size === 0 && chooseKind("mcp", kc("src/index.ts")) === "", "an app with no kit files is not a kit");
+must(chooseKind("skill", kc("skills/a/SKILL.md", "skills/b/SKILL.md")) === "skill" && kc("skills/a/SKILL.md", "skills/b/SKILL.md").evidence[0] === "SKILL.md (2)", "SKILL.md files are counted as evidence");
+must(chooseKind("mcp", kc(".claude-plugin/plugin.json", "agents/x.md")) === "plugin", "when the topic is not backed by files, the files decide (plugin before the rest)");
+must(chooseKind("mcp", kc(".mcp.json", "SKILL.md")) === "mcp", "a topic that the files back up is kept");
+must(kc("server.json").kinds.has("mcp") && kc(".claude/agents/reviewer.md").kinds.has("agent") && kc("hooks/hooks.json").kinds.has("hook") && kc(".cursor/rules/a.mdc").kinds.has("template") && kc(".claude/commands/review.md").kinds.has("template"), "each kind has its files");
+must(kc("docs/skill.md.bak", "notSKILL.md", "agents/sub/x.md", "agents/README.md", "AGENTS.md", "CLAUDE.md").kinds.size === 0, "near misses are not kit files");
+must(buildCard({ repo: repo(), kind: "mcp", scan: null, evidence: ["SKILL.md (3)", "an MCP config"], count: 4, total: 3381 }, now).body.includes("Kit files found: SKILL.md (3), an MCP config, 4 of 3381 files in the repository"), "the card says which kit files were found");
 
 // a balanced batch
 const many = [];

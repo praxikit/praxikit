@@ -5,7 +5,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { QUERIES, classify, skipReason, score, pickBatch, buildCard, keyOf, readMarker } from "./candidates.mjs";
+import { QUERIES, classify, skipReason, score, pickBatch, buildCard, keyOf, readMarker, kitContents, chooseKind } from "./candidates.mjs";
 import { scanUrl } from "./check-submission.mjs";
 
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > -1 ? process.argv[i + 1] : d; };
@@ -37,13 +37,29 @@ for (const { kind, q } of QUERIES) {
     if (kindOf) found.set(k, { repo, kind: kindOf, score: score(repo) });
   }
 }
-const picked = pickBatch([...found.values()], count);
-console.log(`${found.size} eligible, ${picked.length} picked`);
+// Only repositories that hold kit files get a card: look at the file tree (one small API call each, nothing downloaded) for the best-ranked
+// ones, newest first by rank, and drop the rest. The kind comes from the files when the topics and the files disagree.
+const ranked = [...found.values()].sort((a, b) => b.score - a.score).slice(0, Math.max(60, count * 5));
+const withKit = [];
+let notKits = 0, unreadable = 0;
+for (const c of ranked) {
+  let paths = [], truncated = false;
+  try {
+    const t = ghJson(["api", `repos/${c.repo.full_name}/git/trees/${encodeURIComponent(c.repo.default_branch || "HEAD")}?recursive=1`]);
+    truncated = !!t.truncated; paths = (Array.isArray(t.tree) ? t.tree : []).map((x) => String(x.path ?? ""));
+  } catch { unreadable++; continue; }
+  const contents = kitContents(paths), kind = chooseKind(c.kind, contents);
+  if (!kind) { notKits++; if (truncated) unreadable++; continue; }
+  withKit.push({ ...c, kind, evidence: contents.evidence, count: contents.count, total: contents.total });
+}
+console.log(`${found.size} eligible, ${ranked.length} looked at, ${notKits} without kit files, ${unreadable} unreadable`);
+const picked = pickBatch(withKit, count);
+console.log(`${picked.length} picked`);
 
 let made = 0;
 for (const c of picked) {
   const scan = scanUrl(c.repo.html_url);
-  const card = buildCard({ repo: c.repo, kind: c.kind, scan });
+  const card = buildCard({ repo: c.repo, kind: c.kind, scan, evidence: c.evidence, count: c.count, total: c.total });
   if (dry) { console.log(`\n=== ${card.title}\n${card.body}`); if (outDir) { mkdirSync(outDir, { recursive: true }); writeFileSync(join(outDir, `${c.repo.full_name.replace("/", "__")}.md`), `# ${card.title}\n\n${card.body}\n`); } continue; }
   try {
     gh(["issue", "create", "--title", card.title, "--body-file", "-", "--label", "candidate"], card.body);
