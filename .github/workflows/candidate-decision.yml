@@ -1,0 +1,38 @@
+name: candidate-decision
+# A maintainer comments /approve, /skip or /later on a candidate card (issue labelled "candidate").
+# /approve starts add-listing, which scans and publishes like any listing. Runs from main, so a branch cannot change what it does.
+on:
+  issue_comment:
+    types: [created]
+permissions: {}
+concurrency:
+  group: candidate-${{ github.event.issue.number }}
+  cancel-in-progress: false
+jobs:
+  decide:
+    if: >-
+      github.event.issue.pull_request == null &&
+      contains(github.event.issue.labels.*.name, 'candidate') &&
+      startsWith(github.event.comment.body, '/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          COMMENT: ${{ github.event.comment.body }}
+          ACTOR: ${{ github.event.comment.user.login }}
+        run: node scripts/candidate-decision.mjs

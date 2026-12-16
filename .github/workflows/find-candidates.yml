@@ -1,0 +1,50 @@
+name: find-candidates
+# Weekly: find kits worth reading and open one review card (an issue labelled "candidate") for each.
+# Nothing is listed here. A maintainer replies /approve, /skip or /later on a card; see candidate-decision.yml.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: How many cards to open (1 to 40)
+        required: false
+        default: "20"
+        type: string
+      min_stars:
+        description: Skip repositories with fewer stars than this
+        required: false
+        default: "100"
+        type: string
+permissions: {}
+concurrency:
+  group: find-candidates
+  cancel-in-progress: false
+jobs:
+  find:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Make sure the labels exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for l in candidate approved skipped later; do gh label create "$l" --color 5319e7 --description "Catalogue candidate review" 2>/dev/null || true; done
+      - name: Open the cards
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          IN_COUNT: ${{ inputs.count || '20' }}
+          IN_STARS: ${{ inputs.min_stars || '100' }}
+        run: node scripts/find-candidates.mjs --count "$IN_COUNT" --min-stars "$IN_STARS"

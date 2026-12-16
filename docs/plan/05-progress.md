@@ -254,3 +254,9 @@ Audit with the unslop checklist (heydamir/unslop, CC BY 4.0) plus a browser swee
 - Listing names, links and commits are cleaned before they go into a prompt (one line, no backticks or pipes, GitHub links only, hex commits only).
 - `check-kits` now refuses a duplicate `installBy` tool and install steps that are multi-line or over 300 characters.
 - Still to do in Phase 6: an `installFor` field per agent in kit.json and listings, README-extracted MCP config blocks (reviewed per listing, marked unverified), clean-environment install tests in CI, `/i/<kit>` links, and a "what I installed" file for our own kits.
+
+## 2026-12-16 - Candidate finder and review cards (branch `catalogue-finder`)
+- `scripts/candidates.mjs` (rules, ranking, card, command parser), `scripts/find-candidates.mjs` (searches and opens issues), `scripts/candidate-decision.mjs`, workflows `find-candidates.yml` (weekly) and `candidate-decision.yml` (comment commands). Plan and decisions: `07-catalogue-growth.md`.
+- A real dry run (nothing opened) found 295 eligible repositories from 12 topic searches. The first run ranked 100 MB to 600 MB apps first, which the scanner refuses, so the finder now skips anything over 100 MB.
+- `scanUrl` now also returns the first notes per check, so a card can show the lines to look at.
+- Not run for real yet: opening cards on the live repository is the owner's call.
