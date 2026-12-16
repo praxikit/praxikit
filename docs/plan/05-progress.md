@@ -291,3 +291,15 @@ A repository now gets a card only if its file tree holds kit files (a plugin man
   node site/install-for.test.mjs -> ok
   node scripts/check-kits.mjs -> ok: 2 kit(s) valid
   ```
+
+### 2026-12-16 — Phase 6: README config blocks on review cards
+- Built `scripts/readme-config.mjs` (reads fenced json, toml or yaml blocks that look like an MCP entry, keeps one per agent when the text above names exactly one), the card section, `/configs 1,2` in candidate-decision and the `set-install-for` workflow. The finder reads the README at the scanned commit with `gh api repos/<o>/<r>/readme?ref=<sha>`, for MCP cards only. The card's data is re-checked when read back and again when blocks are picked; the workflow checks them against the commit the listing is pinned to.
+- Decision: a separate `/configs` command after the listing, not an extra add-listing input: add-listing already has the most inputs the pinned actionlint allows (10), and checking against the listing's own pinned commit is the stronger test.
+- Real READMEs (read-only, 9 repositories): blocks offered for 4 (playwright-mcp, postgres-mcp, notion-mcp-server, firecrawl-mcp-server); none for the others (no config block, several agents named, or "Claude Desktop" only). Left out is shown on the card.
+- Not done: the existing 24 candidate cards were opened before this and carry no blocks; they get them if the finder runs again for those repositories.
+- Checks run:
+  ```
+  node scripts/readme-config.test.mjs -> ok
+  node scripts/candidates.test.mjs, scripts/listings.test.mjs -> ok
+  actionlint .github/workflows/*.yml -> exit 0
+  ```

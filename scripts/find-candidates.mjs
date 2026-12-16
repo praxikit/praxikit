@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { QUERIES, classify, skipReason, score, pickBatch, buildCard, keyOf, readMarker, kitContents, chooseKind } from "./candidates.mjs";
 import { scanUrl } from "./check-submission.mjs";
+import { extractConfigs } from "./readme-config.mjs";
 
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > -1 ? process.argv[i + 1] : d; };
 const flag = (n) => process.argv.includes(n);
@@ -59,7 +60,15 @@ console.log(`${picked.length} picked`);
 let made = 0;
 for (const c of picked) {
   const scan = scanUrl(c.repo.html_url);
-  const card = buildCard({ repo: c.repo, kind: c.kind, scan, evidence: c.evidence, count: c.count, total: c.total });
+  // MCP servers: the README's config blocks, read at the commit that was scanned (so the link says exactly what was read)
+  let readme = null;
+  if (c.kind === "mcp" && scan && !scan.refusal && /^[0-9a-f]{40}$/.test(scan.sha ?? "")) {
+    try {
+      const r = ghJson(["api", `repos/${c.repo.full_name}/readme?ref=${scan.sha}`]);
+      if (r && typeof r.content === "string" && typeof r.path === "string" && Number(r.size) < 400000) readme = { ...extractConfigs(Buffer.from(r.content, "base64").toString("utf8")), path: r.path };
+    } catch { /* no README, or it could not be read: the card says nothing about configs */ }
+  }
+  const card = buildCard({ repo: c.repo, kind: c.kind, scan, evidence: c.evidence, count: c.count, total: c.total, readme });
   if (dry) { console.log(`\n=== ${card.title}\n${card.body}`); if (outDir) { mkdirSync(outDir, { recursive: true }); writeFileSync(join(outDir, `${c.repo.full_name.replace("/", "__")}.md`), `# ${card.title}\n\n${card.body}\n`); } continue; }
   try {
     gh(["issue", "create", "--title", card.title, "--body-file", "-", "--label", "candidate"], card.body);
