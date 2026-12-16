@@ -877,6 +877,13 @@ textarea {
 .top nav a.admin-tab, .when-in {
   display: none;
 }
+/* the show rules sit next to the hide rule on purpose: they are in the same layer, so specificity decides. In an earlier layer they would always lose. */
+html[data-admin] .top nav a.admin-tab {
+  display: inline-block;
+}
+html[data-in] .when-in {
+  display: inline;
+}
 ::selection {
   background: var(--accent);
   color: var(--accent-fg);
