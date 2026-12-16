@@ -3,7 +3,7 @@
   "kind": "plugin",
   "collections": ["Planning", "Build and delegate", "Quality and security"],
   "tags": ["planning", "critique", "model-routing", "sub-agents", "phases", "cost"],
-  "version": "0.7.0",
+  "version": "0.8.0",
   "promise": "Plan with a critique gate, scope big asks first, send each task to the cheapest model that can do it, and keep sessions affordable.",
   "install": [
     "/plugin marketplace add praxikit/praxikit",

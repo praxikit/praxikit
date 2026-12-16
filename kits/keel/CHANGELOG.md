@@ -1,5 +1,11 @@
 # Changelog — keel
 
+## 0.8.0 — 2026-12-16
+Models by role, and cost tips where the money goes.
+- New: `/keel:init` and `scripts/init.mjs`. Choose the lead (opus or fable: plans, critiques, decides), the worker (sonnet or opus: builds and reviews from a brief) and the scout (haiku or sonnet: looks things up) once per project, from a preset (`balanced`, `quality`, `frugal`) or by hand. The script checks the combination (the lead at least as capable as the worker, the worker as the scout), shows each model's list price, and writes `roles`, `models`, `ladder` and `tiers` to `.keel/config.json` without touching your budget, defaults, prices or limits. `/keel:route` and the sub-agent tiers read them. Keel cannot change the model of the session you type in; init says which `/model` fits each role.
+- New: cost tips. Plain rules over numbers Keel already has, shown in the footer (not sent to the model, so a tip costs no tokens) and each only once per session: the project is not set up, most of the spend is on opus or a third on fable, or real spend with no task routed. Off with `defaults.suggest=false`.
+- Tested: the sub-agent model guard's cases (no model refused; a model, a Keel agent and a fork allowed) are now in CI.
+
 ## 0.7.0 — 2026-11-22
 Efficiency: the cheap way is the default, and the big costs are visible.
 - New: `/keel:scope` and a prompt hook. An open-ended ask ("redesign it", "make it the best") gets a goal, at most three choice questions and cheap samples before anything is built, then a brief with a size, checks and a budget. The hook only reminds the model; turn it off with `defaults.scopeHint=false`.

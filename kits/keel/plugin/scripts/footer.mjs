@@ -8,7 +8,9 @@ import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadConfig, loadPrices, summarize, footer } from "./lib/usage.mjs";
-import { lastContext, limits, readMonth, touchSession, monthLine, fmtK } from "./lib/guard.mjs";
+import { lastContext, limits, readMonth, touchSession, monthLine, fmtK, readState, writeState } from "./lib/guard.mjs";
+import { suggest } from "./lib/suggest.mjs";
+import { readLog } from "./route.mjs";
 import { basename } from "node:path";
 
 const quiet = () => process.exit(0);
@@ -33,6 +35,11 @@ try {
       const text = monthLine(readMonth(), lim);
       if (text) line += ` · ${text}`;
     }
+    // a cost tip, at most one per prompt and each only once per session; shown to the person, not sent to the model
+    try {
+      const st = readState(payload.session_id), tip = suggest({ cfg, session: sum.session, routed: readLog(project).length, said: st.tips });
+      if (tip) { line += "\n  tip: " + tip.text; writeState(payload.session_id, { ...readState(payload.session_id), tips: [...(st.tips ?? []), tip.id] }); }
+    } catch { /* a tip is optional */ }
     process.stdout.write(JSON.stringify({ systemMessage: line }) + "\n");
   }
 } catch { /* a footer must never break a session */ }

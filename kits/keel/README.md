@@ -30,6 +30,7 @@ Then, in any project:
 | `/keel:route` | Which model should do this task, from its facts: floors for sensitive work, escalation when a check fails, a record that learns |
 | `/keel:handoff` | Write a short hand-off note and continue in a fresh session instead of re-reading a huge one |
 | `/keel:report` | Where tokens and money went across every session: by model, token type, project and session |
+| `/keel:init` | Choose the lead (plans, critiques), worker (builds from a brief) and scout (looks things up) models for this project. Each task then goes to the cheapest model that can do it and be checked |
 | `/keel:settings` | Turn the For you / Task list / cost footer on or off; choose which models tasks are distributed among and each tier's model |
 | `/keel:security` | Free scanners in CI, entry-point table from the code, pre-launch checklist ticked only with evidence, OWASP review |
 | `/keel:replan <change>` | The idea changed: back through the gate, decisions and phases edited, logged |
@@ -71,6 +72,7 @@ Most of the cost of a long session is not what the model writes: it is every tur
 - **Size the task.** Small work is just done; only large work gets the full gate.
 - **See the context.** The footer shows its size and, when it is large, says so and offers `/keel:handoff`.
 - **Route by evidence.** `/keel:route` picks the tier from the task's facts and learns from the outcomes it records.
+- **Pick the roles once.** `/keel:init` sets a lead, a worker and a scout model; a rule-based tip in the footer (never a model call, so it costs no tokens) says when the spend is on the wrong tier.
 - **Know where it went.** `/keel:report` and an optional month guard turn "why is this so expensive" into numbers.
 
 Keel reminds and measures; it does not block a prompt, change your model or compact for you. All reminders can be turned off in `.keel/config.json`.
