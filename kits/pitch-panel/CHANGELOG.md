@@ -1,5 +1,8 @@
 # Changelog — pitch-panel
 
+## 0.2.2 — 2026-12-16
+- New: `INSTALLED.md` ships inside the plugin: what it adds, what runs by itself (nothing), what it reads and writes, and how to remove it. Generated from the manifest and the files, and checked in CI against what actually installs.
+
 ## 0.2.1 — 2026-11-15
 - Fix: the score total was "out of 30" but only five seats score (the devil's advocate does not), so it could never reach 30. It is now out of 25, and the example uses 17/25.
 - Fix: the rule for "Go" counted six voting seats. The devil's advocate does not vote, so Go now needs at least four of the five voting seats to say Back it, no stop signal, and a cheap hedge for the devil's advocate's scenario. Found by running the skill on a real idea.

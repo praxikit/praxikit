@@ -16,6 +16,7 @@ import { join, resolve, dirname, basename, isAbsolute } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { render } from "./gen-installed.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const RAW = "https://raw.githubusercontent.com/praxikit/praxikit/main/";
@@ -51,6 +52,11 @@ function claudeInstall(kit, steps, clean, cfg) {
     const src = /Read from:\s*(.+)/.exec(block)?.[1]?.trim();
     if (!src || !existsSync(src)) fail(`${s.name}: the installed plugin folder is missing (${src})`);
     out.push(`${s.name} ${v} installed, enabled`);
+    // the list of what it installs ships with it, and says what actually arrived: rebuilt from the installed folder, it must equal the shipped file
+    const shipped = join(src, "INSTALLED.md");
+    if (!existsSync(shipped)) fail(`${s.name}: the installed plugin has no INSTALLED.md`);
+    if (readFileSync(shipped, "utf8").replace(/\r\n/g, "\n") !== render(kit, src)) fail(`${s.name}: INSTALLED.md does not match the files that were installed`);
+    out.push("INSTALLED.md matches what arrived");
     // every hook script the plugin names exists, and the session-start one runs clean in an empty project
     const hooksFile = join(src, "hooks", "hooks.json");
     if (existsSync(hooksFile)) {

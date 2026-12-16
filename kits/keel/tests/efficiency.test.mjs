@@ -125,7 +125,7 @@ must(cli("--stats").stdout.includes("implement/sonnet") && /1\/1/.test(cli("--st
 // ---- every skill and agent file has frontmatter that YAML can read (an unquoted ": " inside a description silently drops the skill)
 import { readdirSync } from "node:fs";
 for (const [dir, file] of [...readdirSync(join(plugin, "skills")).map((s) => ["skills/" + s, "SKILL.md"]), ...readdirSync(join(plugin, "agents")).map((a) => ["agents", a])]) {
-  const text = readFileSync(join(plugin, dir, file), "utf8"), lines = text.split("\n");
+  const text = readFileSync(join(plugin, dir, file), "utf8").replace(/\r\n/g, "\n"), lines = text.split("\n");
   const end = lines.indexOf("---", 1), desc = (lines.slice(1, end).find((l) => l.startsWith("description: ")) ?? "").slice(13);
   must(lines[0] === "---" && end > 0 && desc.length > 20 && desc.length <= 1024 && !desc.includes(": "), `${dir}/${file}: description must exist, stay under 1024 characters and contain no ": " (or be quoted)`);
 }

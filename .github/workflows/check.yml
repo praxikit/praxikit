@@ -22,6 +22,8 @@ jobs:
           done
       - name: Kits are valid
         run: node scripts/check-kits.mjs
+      - name: INSTALLED.md files are current
+        run: node scripts/gen-installed.mjs --check
       - name: Version bumped when a kit's shipped files changed
         env:
           BASE_PR: ${{ github.event.pull_request.base.sha }}
@@ -43,6 +45,7 @@ jobs:
           node kits/keel/tests/efficiency.test.mjs
           node kits/keel/tests/roles.test.mjs
           node scripts/install-test.test.mjs
+          node scripts/gen-installed.test.mjs
           node scripts/check-submission.test.mjs
           node scripts/listings.test.mjs
           node scripts/publish-change.test.mjs
