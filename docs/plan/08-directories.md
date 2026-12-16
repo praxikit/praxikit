@@ -11,11 +11,11 @@ Drafted 2026-12-16. Nothing here has been submitted. Submitting needs the owner'
 | awesome-mcp-servers, mcp.so, Glama, Smithery, PulseMCP, the official MCP Registry | No | They list MCP servers. Praxikit has none: it is a catalogue and two plugins. If we ever publish an MCP server, publish to the official registry first and claim the others. |
 | Product Hunt, Hacker News, Reddit and similar | Not a directory | Marketing; it belongs to Phase 8 and waits until the catalogue has about 150 read kits. |
 
-## Before submitting to the Anthropic directory: two blockers
+## Before submitting to the Anthropic directory: the README blocker (fixed in keel 0.8.2 and pitch-panel 0.2.3)
 
-The checklist says a plugin folder must hold a `README.md` of at least 40 words (code blocks do not count) that describes everything the plugin runs, sends or fetches. **Neither plugin has one in its plugin folder** (`kits/keel/plugin/`, `kits/pitch-panel/plugin/`); the kit READMEs sit one level up, outside the folder that is submitted. The checklist treats a missing README as blocking.
+The checklist says a plugin folder must hold a `README.md` of at least 40 words (code blocks do not count) that describes everything the plugin runs, sends or fetches. **Neither plugin had one in its plugin folder until those two releases** (`kits/keel/plugin/`, `kits/pitch-panel/plugin/`); the kit READMEs sit one level up, outside the folder that is submitted. The checklist treats a missing README as blocking.
 
-Fixing it changes shipped files, so it needs a version bump and a release for each (keel 0.8.2, pitch-panel 0.2.3). Also worth doing: an icon (a square PNG; the validator warns without one, and the checklist only blocks other binaries, not images).
+The fix ships as keel 0.8.2 and pitch-panel 0.2.3 and counts once those are released (tag `keel-v0.8.2`, `pitch-panel-v0.2.3`). Submit with a tag at or after those. Still worth doing: an icon (a square PNG; the validator warns without one, and the checklist only blocks other binaries, not images).
 
 Passes already, checked on 2026-12-16:
 - Names are lowercase and not reserved. `description`, `author`, `version` and `license` are set in `plugin.json`.

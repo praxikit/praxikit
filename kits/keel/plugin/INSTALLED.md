@@ -1,4 +1,4 @@
-# What keel 0.8.1 puts on your machine
+# What keel 0.8.2 puts on your machine
 
 This list is generated from the kit's manifest and files (`scripts/gen-installed.mjs` in the Praxikit repository). Do not edit it; change the kit and regenerate. It describes this version only.
 
