@@ -280,3 +280,14 @@ A repository now gets a card only if its file tree holds kit files (a plugin man
   node scripts/install-test.test.mjs -> ok
   actionlint .github/workflows/*.yml -> exit 0
   ```
+
+### 2026-12-16 — Phase 6: installFor
+- Added `installFor`: a reviewed block to copy per agent (claude-code, cursor, codex, gemini-cli), in `kit.json` and in `site/listings.json`. Each block has a format (json, toml, yaml, text; never shell), a file it goes in, a body (at most 1,500 characters and 40 lines), a source link and status `unverified`. For a listing the source must be a file in that repository at the commit that was reviewed, so the page can say exactly what was read. Rules live in `site/install-for.mjs`; the schema, `check-kits`, listing validation and the build all use them.
+- The pages show the block under "Reviewed config to copy" with "Copied from the README at commit X. A person copied it; Praxikit did not run it", and "not tested". Praxikit still states no shell command for code it does not control.
+- A refresh of a listing to a new commit drops its blocks, because they were read at the old one; they have to be reviewed again.
+- Set or clear a listing's blocks with `node scripts/listings.mjs install-for --url U --file site/listings.json (--json blocks.json | --clear)`. There is no admin form for it yet: the next step (README-extracted MCP configs, reviewed per listing) is where a maintainer gets the extracted block to approve.
+- Checks run:
+  ```
+  node site/install-for.test.mjs -> ok
+  node scripts/check-kits.mjs -> ok: 2 kit(s) valid
+  ```

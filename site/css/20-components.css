@@ -1284,4 +1284,6 @@ label.check {
 .prompt-tabs { margin: var(--s2) 0 var(--s4); }
 .collect-install { margin: var(--s5) 0 var(--s6); max-width: 60rem; }
 .cmd.prompt { align-items: flex-start; }
+.ifor { margin: 0 0 1rem; }
+.ifor .tool-name { margin-bottom: .25rem; }
 .cmd.prompt button { align-self: flex-start; min-height: 40px; }

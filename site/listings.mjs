@@ -3,6 +3,8 @@
  * Entries come from issue forms and workflow inputs, so every field is checked and length-limited.
  * (The site escapes them again when it renders; this is the first line of defence, not the only one.)
  */
+import { installForProblems } from "./install-for.mjs";
+
 export const KINDS = ["plugin", "skill", "agent", "hook", "mcp", "template", "adapter"];
 export const SOURCES = ["community", "recommended"];
 export const FOUND_IDS = ["shape", "licence", "secrets", "autorun", "network", "exec", "instructions", "odd", "size"];
@@ -40,7 +42,8 @@ export function validateListing(l) {
   if (l.reader !== undefined && !["person", "scan"].includes(l.reader)) e.push("reader must be person or scan");
   if (l.readCommit !== undefined && !(l.reader === "scan" && typeof l.readCommit === "string" && /^[0-9a-f]{40}$/.test(l.readCommit))) e.push("readCommit is the 40-character commit a person read, and only goes with reader scan");
   if (l.reader === "scan" && l.readCommit === undefined) e.push("a listing read by the automatic check alone must say which commit a person last read");
-  const known = new Set(["name", "url", "author", "why", "kind", "source", "added", "commit", "checks", "issue", "pick", "note", "tags", "found", "read", "reader", "readCommit"]);
+  e.push(...installForProblems(l.installFor, { url: l.url, commit: l.commit }));
+  const known = new Set(["name", "url", "author", "why", "kind", "source", "added", "commit", "checks", "issue", "pick", "note", "tags", "found", "read", "reader", "readCommit", "installFor"]);
   for (const k of Object.keys(l)) if (!known.has(k)) e.push(`unknown field ${String(k).slice(0, 30)}`);
   return e;
 }

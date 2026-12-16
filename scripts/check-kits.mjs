@@ -11,6 +11,7 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
+import { installForProblems } from "../site/install-for.mjs";
 
 const KINDS = ["plugin", "skill", "agent", "hook", "mcp", "template", "adapter"];
 const COLLECTIONS = ["Planning", "Build and delegate", "Quality and security", "Design and 3D", "Data and live sources", "Adapters"];
@@ -44,6 +45,7 @@ for (const name of kitNames) {
   const strs = (a) => Array.isArray(a) && a.every((x) => typeof x === "string" && x);
   if (k.installBy !== undefined && !(Array.isArray(k.installBy) && k.installBy.length && k.installBy.every((t) => t && typeof t.tool === "string" && t.tool && strs(t.steps) && t.steps.length)))
     fail(name, "installBy must be a non-empty list of { tool, steps[], note? }");
+  for (const p of installForProblems(k.installFor)) fail(name, p);
   if (Array.isArray(k.installBy)) {
     const tools = k.installBy.map((t) => t?.tool);
     if (new Set(tools).size !== tools.length) fail(name, "installBy lists the same tool twice");
