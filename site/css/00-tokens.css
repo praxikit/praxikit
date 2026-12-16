@@ -3,24 +3,24 @@
 
 :root {
   color-scheme: light;
-  --bg: #f1f0fa;
-  --bg2: #e8e6f6;
-  --fg: #17142b;
-  --muted: #55516f;
-  --line: #d9d6ec;
+  --bg: #f6f6f5;
+  --bg2: #ececea;
+  --fg: #1b1b1c;
+  --muted: #5a5a58;
+  --line: #dedddb;
   --card: #ffffff;
   --accent: #4a2fd9;
   --spark: #e07b1a;
   --accent-fg: #ffffff;
-  --accent-bg: #e7e3fc;
+  --accent-bg: #ebe9fb;
   --warn: #8a4a0a;
   --warn-bg: #fbeedd;
   --bad: #b3261e;
-  --code-bg: #e8e6f6;
-  --term: #17142b;
-  --term-fg: #ece9ff;
-  --shadow-sm: 0 1px 2px rgba(23, 20, 43, .06), 0 1px 1px rgba(23, 20, 43, .04);
-  --shadow-md: 0 14px 30px -14px rgba(23, 20, 43, .45), 0 2px 6px rgba(23, 20, 43, .06);
+  --code-bg: #ececea;
+  --term: #1b1b1c;
+  --term-fg: #ececec;
+  --shadow-sm: 0 1px 2px rgba(20, 20, 20, .06), 0 1px 1px rgba(20, 20, 20, .04);
+  --shadow-md: 0 14px 30px -14px rgba(20, 20, 20, .45), 0 2px 6px rgba(20, 20, 20, .06);
   --k-plugin: #5b3df5;
   --k-skill: #d9480f;
   --k-mcp: #00796b;
@@ -38,44 +38,44 @@
 @media (prefers-color-scheme: dark) {
 :root:not([data-theme="light"]) {
   color-scheme: dark;
-  --bg: #0f0d20;
-  --bg2: #17142e;
-  --fg: #eeecfc;
-  --muted: #aba7c8;
-  --line: #2a2650;
-  --card: #181532;
+  --bg: #121213;
+  --bg2: #19191a;
+  --fg: #ededed;
+  --muted: #a6a6a3;
+  --line: #2c2c2e;
+  --card: #1a1a1c;
   --accent: #a89bff;
   --spark: #f0a45c;
   --accent-fg: #120c3a;
-  --accent-bg: #26215a;
+  --accent-bg: #2a2745;
   --warn: #f0a45c;
   --warn-bg: #2b2114;
   --bad: #ff8a80;
-  --code-bg: #1f1b40;
-  --term: #0a0818;
-  --term-fg: #e4e0ff;
+  --code-bg: #222224;
+  --term: #0c0c0d;
+  --term-fg: #e8e8e8;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
   --shadow-md: 0 12px 30px -10px rgba(0, 0, 0, .65);
 }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0f0d20;
-  --bg2: #17142e;
-  --fg: #eeecfc;
-  --muted: #aba7c8;
-  --line: #2a2650;
-  --card: #181532;
+  --bg: #121213;
+  --bg2: #19191a;
+  --fg: #ededed;
+  --muted: #a6a6a3;
+  --line: #2c2c2e;
+  --card: #1a1a1c;
   --accent: #a89bff;
   --spark: #f0a45c;
   --accent-fg: #120c3a;
-  --accent-bg: #26215a;
+  --accent-bg: #2a2745;
   --warn: #f0a45c;
   --warn-bg: #2b2114;
   --bad: #ff8a80;
-  --code-bg: #1f1b40;
-  --term: #0a0818;
-  --term-fg: #e4e0ff;
+  --code-bg: #222224;
+  --term: #0c0c0d;
+  --term-fg: #e8e8e8;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
   --shadow-md: 0 12px 30px -10px rgba(0, 0, 0, .65);
 }

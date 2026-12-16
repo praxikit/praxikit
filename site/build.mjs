@@ -37,6 +37,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 // first sentence, capped, so long "Use when..." trigger text does not fill the page
 const short = (s) => { const t = String(s ?? ""); const m = /^(.{20,200}?[.!?])(\s|$)/.exec(t); return m ? m[1] : t.length > 200 ? t.slice(0, 197) + "..." : t; };
 // escape first, then turn `code` spans into <code>; the only markup this adds is our own tag
+// Older stored notes lost the "(s)" plural and read "8 line s"; show them as "8 lines".
+const fixPlural = (s) => String(s ?? "").replace(/(\w) s\b(?!['’])/g, "$1s");
 const md = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
@@ -966,7 +968,7 @@ function labelSection(l, d) {
   const commitUrl = `${l.url}/commit/${l.commit}`;
   const row = (name, value, cls = "") => `<div class="lrow${cls}"><span>${name}</span><span>${value}</span></div>`;
   const checks = f
-    ? `<h3>What the check found</h3>${f.checks.map((c) => `<div class="lrow res-${esc(c.status)}"><span>${esc(FOUND_TITLES[c.id] ?? c.id)}${c.note ? `<small>${esc(c.note)}</small>` : ""}</span><span>${esc(FOUND_WORDS[c.status] ?? c.status)}</span></div>`).join("")}<p class="lfoot">${esc(String(f.files))} files read at commit <code>${esc(l.commit.slice(0, 7))}</code>, ${byScan(l) ? `scanned automatically on ${esc(l.read)}. A person last read commit <code>${esc(l.readCommit.slice(0, 7))}</code>, and nobody has read what changed since: the new commits touched nothing that runs code, and the check is clean.` : `then read by a person ${l.read ? `on ${esc(l.read)}` : `before it was listed on ${esc(l.added)}`}.`} <strong>Look closer</strong> means a pattern turned up that a human has to judge, such as network calls in code. It does not mean the kit is unsafe, and <strong>Pass</strong> does not mean it is safe.</p>`
+    ? `<h3>What the check found</h3>${f.checks.map((c) => `<div class="lrow res-${esc(c.status)}"><span>${esc(FOUND_TITLES[c.id] ?? c.id)}${c.note ? `<small>${esc(fixPlural(c.note))}</small>` : ""}</span><span>${esc(FOUND_WORDS[c.status] ?? c.status)}</span></div>`).join("")}<p class="lfoot">${esc(String(f.files))} files read at commit <code>${esc(l.commit.slice(0, 7))}</code>, ${byScan(l) ? `scanned automatically on ${esc(l.read)}. A person last read commit <code>${esc(l.readCommit.slice(0, 7))}</code>, and nobody has read what changed since: the new commits touched nothing that runs code, and the check is clean.` : `then read by a person ${l.read ? `on ${esc(l.read)}` : `before it was listed on ${esc(l.added)}`}.`} <strong>Look closer</strong> means a pattern turned up that a human has to judge, such as network calls in code. It does not mean the kit is unsafe, and <strong>Pass</strong> does not mean it is safe.</p>`
     : `<h3>What the check found</h3><p class="lfoot">An automatic check read this repository before it was listed, and a person read the result (${esc(CHECK_WORDS[l.checks] ?? l.checks)}). The detailed results were not saved for this listing yet.</p>`;
   return `<section class="checklabel" id="found"><h2>Check facts</h2>
 ${row(byScan(l) ? "Commit scanned" : "Commit read", `<a href="${esc(commitUrl)}" rel="noopener noreferrer"><code>${esc(l.commit.slice(0, 7))}</code></a>`, " big")}${byScan(l) ? row("Last read by a person", `<a href="${esc(`${l.url}/commit/${l.readCommit}`)}" rel="noopener noreferrer"><code>${esc(l.readCommit.slice(0, 7))}</code></a>`) : ""}${h ? row("Health score", `${h.score} / 100`, " big") : ""}
@@ -1237,7 +1239,11 @@ function kitPage(k) {
   const adds = [];
   if (k.adds.skills.length) adds.push(`<section><h2>Skills <span class="count">${k.adds.skills.length}</span></h2><ul class="tiles">${k.adds.skills.map((s) => tile(s, "skill")).join("")}</ul></section>`);
   if (k.adds.agents.length) adds.push(`<section><h2>Agents <span class="count">${k.adds.agents.length}</span></h2><ul class="tiles">${k.adds.agents.map((s) => tile(s, "agent")).join("")}</ul></section>`);
-  const log = k.changelog.map((e, i) => `<li class="log-item"><div class="log-head"><h3>${esc(e.head)}</h3>${i === 0 ? '<span class="kind">Latest</span>' : ""}</div><ul>${e.bullets.map((b) => `<li>${md(b)}</li>`).join("")}</ul></li>`).join("");
+  const logItem = (e, i) => `<li class="log-item"><div class="log-head"><h3>${esc(e.head)}</h3>${i === 0 ? '<span class="kind">Latest</span>' : ""}</div><ul>${e.bullets.map((b) => `<li>${md(b)}</li>`).join("")}</ul></li>`;
+  const recent = k.changelog.slice(0, 3).map(logItem).join("");
+  const older = k.changelog.slice(3);
+  const more = older.length ? `<details class="log-more"><summary>Show ${older.length} older release${older.length === 1 ? "" : "s"}</summary><ol class="log">${older.map((e, n) => logItem(e, n + 3)).join("")}</ol></details>` : "";
+  const log = recent;
   const latest = dateOf(k.changelog[0]?.head);
   const body = `<div class="wrap sec page-head"><p class="crumb"><a href="../../kits/">All kits</a> / ${esc(kindOf(k))}</p>
 <div class="kit-head"><div class="kit-cover">${coverLink({ kind: k.kind, name: k.name, builtMark: true, plain: true })}</div><div class="kit-info">
@@ -1254,10 +1260,9 @@ ${adds.join("\n")}
 ${accessBlock(k)}
 ${trustBlock(k)}
 <section><h2>Honest limits</h2><ul class="limits">${k.limits.map((l) => `<li>${md(l)}</li>`).join("")}</ul></section>
-<section><h2>Changelog</h2>${log ? `<ol class="log">${log}</ol>` : '<p class="muted">No changelog.</p>'}</section>
+<section><h2>Changelog</h2>${log ? `<ol class="log">${log}</ol>${more}` : '<p class="muted">No changelog.</p>'}</section>
 </div>
-<aside class="side"><div class="panel"><h2>Install</h2>${installBlock(k)}<p class="muted">Update later (Claude Code):</p>${copyCmd("/plugin marketplace update praxikit")}<p class="muted">then <code>/reload-plugins</code>.</p>
-<h2 class="ck-title">Update</h2><p class="muted">Already installed? Update with:</p>${copyCmd("/plugin marketplace update praxikit")}<p class="muted">then <code>/reload-plugins</code>. What changed in each release is in the changelog above.</p>
+<aside class="side"><div class="panel"><h2>Install</h2>${installBlock(k)}<h2 class="ck-title">Update</h2><p class="muted">Already installed? Update with:</p>${copyCmd("/plugin marketplace update praxikit")}<p class="muted">then <code>/reload-plugins</code>. What changed in each release is in the changelog above.</p>
 <p class="side-links"><a href="${esc(REPO)}/tree/main/kits/${esc(k.name)}" rel="noopener noreferrer">Source on GitHub</a></p></div></aside>
 </div>
 ${communityBlock(`k/${k.name}/`)}</div>`;

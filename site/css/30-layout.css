@@ -8,9 +8,7 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  -webkit-backdrop-filter: saturate(1.4) blur(12px);
-  backdrop-filter: saturate(1.4) blur(12px);
+  background: var(--bg);
   border-bottom: 1px solid var(--line);
   padding-top: env(safe-area-inset-top, 0px);
 }
@@ -29,7 +27,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-weight: 750;
+  font-weight: 600;
   font-size: var(--fs-lg);
   letter-spacing: -.02em;
   color: var(--fg);
@@ -46,7 +44,6 @@
 .hero {
   padding-block: clamp(36px, 7vw, 96px) clamp(32px, 5vw, 64px);
   border-bottom: 1px solid var(--line);
-  background: radial-gradient(60% 90% at 88% -10%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%);
 }
 .hero-in {
   display: grid;
@@ -166,7 +163,7 @@
 .typenav a[aria-current="page"] {
   color: var(--fg);
   border-bottom-color: var(--accent);
-  font-weight: 650;
+  font-weight: 600;
 }
 .actions {
   display: flex;
@@ -509,7 +506,7 @@ html[data-in] .acct {
   font-family: var(--display);
 }
 .brand span {
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -.02em;
 }
 .hero-in {
@@ -556,10 +553,10 @@ html[data-in] .acct {
 }
 .hero h1 {
   font-size: clamp(2.8rem, 1.3rem + 5.6vw, 5.6rem);
-  font-weight: 800;
-  line-height: .96;
-  letter-spacing: -.05em;
-  max-width: 9ch;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.03em;
+  max-width: 11ch;
 }
 .hero .lead {
   max-width: 44ch;
@@ -612,7 +609,7 @@ html[data-in] .acct {
 .prod-main h1 {
   max-width: none;
   font-size: clamp(2.4rem, 1.4rem + 3.4vw, 4rem);
-  letter-spacing: -.04em;
+  letter-spacing: -.03em;
 }
 .prod-main > section {
   margin-top: var(--s7);
