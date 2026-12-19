@@ -221,3 +221,57 @@ export function parseCommand(comment) {
   const tags = tagText ? tagText.split(",").map((t) => t.toLowerCase().replace(/[^a-z0-9-]/g, "")).filter(Boolean).slice(0, 6) : null;
   return { action, kind: kind ?? null, tags, why: why || null };
 }
+
+// ---------- growth snapshots ----------
+// Weekly star counts of every open candidate, kept in one tracking issue so growth can be ranked without any stargazer timeline.
+const SNAP = /<!-- praxikit-candidate-stars (\{.*\}) -->/;
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const dayNum = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 86400000;
+
+/** The snapshots an issue body holds: { "2026-12-19": { "owner/repo": stars } }. Every date and key is re-validated; anything else is dropped. */
+export function readSnapshots(body) {
+  const m = SNAP.exec(String(body ?? ""));
+  if (!m) return {};
+  let j; try { j = JSON.parse(m[1]); } catch { return {}; }
+  const out = {};
+  if (!j || typeof j !== "object" || Array.isArray(j)) return out;
+  for (const [d, map] of Object.entries(j)) {
+    if (!ISO_DAY.test(d) || !map || typeof map !== "object" || Array.isArray(map)) continue;
+    const clean = {};
+    for (const [k, v] of Object.entries(map)) if (/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/.test(k) && Number.isInteger(v) && v >= 0) clean[k] = v;
+    out[d] = clean;
+  }
+  return out;
+}
+
+/** The snapshots plus today's counts, keeping only the newest `keep` days. Returns a new object. */
+export function addSnapshot(snaps, date, counts, keep = 8) {
+  if (!ISO_DAY.test(date)) throw new Error("date must be YYYY-MM-DD");
+  const all = { ...snaps, [date]: { ...counts } };
+  return Object.fromEntries(Object.keys(all).sort().slice(-keep).map((d) => [d, all[d]]));
+}
+
+export const snapshotBody = (snaps) => `Weekly star counts of open candidate cards. Written by scripts/candidate-growth.mjs; the finder uses it to flag fast-rising repositories. Do not edit.\n\n<!-- praxikit-candidate-stars ${JSON.stringify(snaps)} -->\n`;
+
+/**
+ * Growth of one repository: today's count against the snapshot whose age is closest to `windowDays` (at least `minDays` old).
+ * Returns null when there is no usable baseline yet. gainPerWeek scales the gain to seven days so snapshots of different ages compare.
+ */
+export function growthOf(snaps, key, today, { windowDays = 7, minDays = 3 } = {}) {
+  const now = snaps[today]?.[key];
+  if (!Number.isInteger(now)) return null;
+  let best = null;
+  for (const d of Object.keys(snaps)) {
+    const age = dayNum(today) - dayNum(d), base = snaps[d]?.[key];
+    if (age < minDays || age > windowDays + 4 || !Number.isInteger(base)) continue;
+    if (!best || Math.abs(age - windowDays) < Math.abs(best.days - windowDays)) best = { from: d, base, days: age };
+  }
+  if (!best) return null;
+  const gain = now - best.base;
+  return { key, from: best.from, days: best.days, base: best.base, now, gain, gainPerWeek: Math.round(gain * 7 / best.days), pct: best.base > 0 ? gain / best.base : 0 };
+}
+
+/** The fast risers: real gain (not noise on a tiny repository), best per-week gain first, at most `top`. */
+export function rankRising(rows, { top = 5, minGain = 25, minPct = 0.02 } = {}) {
+  return rows.filter((r) => r && r.gain >= minGain && r.pct >= minPct).sort((a, b) => b.gainPerWeek - a.gainPerWeek || (a.key < b.key ? -1 : 1)).slice(0, top);
+}
