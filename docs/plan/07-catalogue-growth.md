@@ -15,6 +15,13 @@ MCP candidate cards now show the config blocks from the README, one per agent, c
 - Already listed, or already carded (open or closed), is never offered again.
 - Popularity ranks what is read first. It never replaces the scan or the read, and star counts can be bought, so a huge number is a reason to look, not to trust.
 
+## How fast risers are spotted (built 2026-12-19)
+- After the cards are opened, `scripts/candidate-growth.mjs` records today's exact star count for every open candidate in one tracking issue ("Candidate star snapshots", label `candidate-growth`, last 8 weekly snapshots).
+- Growth is today's stars minus the snapshot about a week back (at least 3 days old; shorter baselines are scaled to a week). A card has no baseline until it has been seen twice, so a repository is measurable from the first run after its card opens.
+- The top 5 by weekly gain (at least +25 stars and +2%) get the label `rising` and one comment ("+N stars in D days"). It is a hint to read that card sooner. It is not a review and nothing is approved or listed by it.
+- The same numbers are public, so the reel pipeline can later use them to line up kits worth onboarding before a "growing fastest" reel.
+- Dry run (read-only): `node scripts/candidate-growth.mjs --dry-run`.
+
 ## How a maintainer decides (built)
 Comment one line on the card, from the GitHub app or the web:
 - `/approve` lists it as shown. `/approve kind=skill tags=a,b why=One sentence` changes the type, tags or note.

@@ -48,3 +48,8 @@ jobs:
           IN_COUNT: ${{ inputs.count || '20' }}
           IN_STARS: ${{ inputs.min_stars || '100' }}
         run: node scripts/find-candidates.mjs --count "$IN_COUNT" --min-stars "$IN_STARS"
+      - name: Record star counts and flag the fast risers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: node scripts/candidate-growth.mjs

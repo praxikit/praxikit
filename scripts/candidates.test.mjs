@@ -1,5 +1,5 @@
 // The finder's rules and the card. No network: repositories are fixtures.
-import { kitContents, chooseKind, classify, skipReason, score, pickBatch, plainText, buildCard, readMarker, parseCommand, keyOf, QUOTA, KINDS } from "./candidates.mjs";
+import { kitContents, chooseKind, classify, skipReason, score, pickBatch, plainText, buildCard, readMarker, parseCommand, keyOf, QUOTA, KINDS, readSnapshots, addSnapshot, snapshotBody, growthOf, rankRising } from "./candidates.mjs";
 let bad = 0;
 const must = (c, m) => { if (!c) { bad++; console.error("FAIL " + m); } };
 const now = Date.parse("2026-12-16");
@@ -83,6 +83,26 @@ must(a.kind === "skill" && a.tags.join() === "planning,notes" && a.why === "Plan
 must(parseCommand("/approve kind=evil").error && parseCommand("/skip").action === "skip" && parseCommand("/later now").action === "later", "bad kinds are refused; /skip and /later parse");
 must(parseCommand("hello") === null && parseCommand("/approved") === null && parseCommand("thanks\n/approve") === null && parseCommand("") === null, "only a first line that is a command counts");
 must(KINDS.includes("mcp") && keyOf("https://github.com/A/B/") === "a/b", "kinds and keys are as the add-listing workflow expects");
+
+// growth snapshots
+let sn = addSnapshot({}, "2026-12-12", { "a/b": 1000, "c/d": 200, "e/f": 5000 });
+sn = addSnapshot(sn, "2026-12-19", { "a/b": 1150, "c/d": 205, "e/f": 5400, "g/h": 90 });
+must(JSON.stringify(readSnapshots(snapshotBody(sn))) === JSON.stringify(sn), "snapshots survive the issue body round trip");
+must(JSON.stringify(readSnapshots("<!-- praxikit-candidate-stars {bad} -->")) === "{}" && JSON.stringify(readSnapshots("")) === "{}" && JSON.stringify(readSnapshots(null)) === "{}", "unreadable snapshot bodies give nothing");
+must(Object.keys(readSnapshots('<!-- praxikit-candidate-stars {"2026-12-19":{"A/B":5,"a/b":-1,"x/y":1.5,"ok/ok":7},"nope":{"a/b":1}} -->')["2026-12-19"]).join() === "ok/ok", "only valid keys and counts are kept, and bad dates are dropped");
+let manySnaps = {}; for (let i = 1; i <= 12; i++) manySnaps = addSnapshot(manySnaps, "2026-11-" + String(i).padStart(2, "0"), { "a/b": i });
+must(Object.keys(manySnaps).length === 8 && Object.keys(manySnaps)[0] === "2026-11-05", "only the newest eight snapshots are kept");
+let threw = false; try { addSnapshot({}, "tomorrow", {}); } catch { threw = true; } must(threw, "a bad date is refused");
+const g = growthOf(sn, "a/b", "2026-12-19");
+must(g && g.gain === 150 && g.days === 7 && g.base === 1000 && g.gainPerWeek === 150 && Math.abs(g.pct - 0.15) < 1e-9, "growth is today's stars against the snapshot a week back");
+must(growthOf(sn, "g/h", "2026-12-19") === null && growthOf(sn, "nope/x", "2026-12-19") === null, "a repository first seen today has no baseline yet");
+must(growthOf(addSnapshot({}, "2026-12-19", { "a/b": 5 }), "a/b", "2026-12-19") === null, "the first snapshot alone gives no growth");
+const s5 = addSnapshot(addSnapshot({}, "2026-12-14", { "a/b": 100 }), "2026-12-19", { "a/b": 150 });
+must(growthOf(s5, "a/b", "2026-12-19").gainPerWeek === 70 && growthOf(s5, "a/b", "2026-12-19").days === 5, "a five-day baseline is scaled to a week");
+must(growthOf(addSnapshot(addSnapshot({}, "2026-12-18", { "a/b": 100 }), "2026-12-19", { "a/b": 150 }), "a/b", "2026-12-19") === null, "a baseline under three days old is not used");
+const rows = ["a/b", "c/d", "e/f"].map((k) => growthOf(sn, k, "2026-12-19"));
+must(rankRising(rows).map((r) => r.key).join() === "e/f,a/b", "rising ranks by weekly gain and drops tiny noise (c/d gained 5)");
+must(rankRising(rows, { top: 1 }).length === 1 && rankRising([null, ...rows]).length === 2 && rankRising([{ key: "x/y", gain: 100, pct: 0.001, gainPerWeek: 100 }]).length === 0, "top limit, null rows and a negligible percentage are handled");
 
 if (bad) process.exit(1);
 console.log("ok: the finder offers only licensed, active, unlisted GitHub repositories, balances kinds, writes a short card from cleaned text, and reads maintainer commands strictly");
