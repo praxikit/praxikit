@@ -80,3 +80,58 @@ The marketing jobs read the public feed; they never read this repository's sourc
 ### Risks specific to a separate repository
 - Drift between the two (the feed's shape changes and marketing breaks silently): the feed carries a `schema` number, and marketing's tests fail on an unknown one.
 - A private repository hides bad ideas from reviewers: keep the same PR-and-checks habit there.
+
+## Update 2026-12-19: pilot findings, roadmap and idea queue
+Status: the pilot reel (Postgres MCP Pro, ~80 s, mascot "Kito", Chatterbox voice, headless-Chrome render) exists as a local test. Nothing from it is in this repository yet. This section records the decisions and the open ideas so none are lost. It refines, and where it differs from the brief above, replaces it.
+
+### Decisions taken
+- **No on-video "made with AI" text.** The brand profile is tagged as AI content. Switch on the platform's own "AI-generated" toggle at upload (the voice is synthetic). Keep a small "Listed, not endorsed" chip on third-party kits.
+- **Tone:** lead with what a kit does for you; give limits as one calm line (the "catch"). Applies to the script template.
+- **Reel shape for a kit:** about 70 to 80 % on the kit (what it is, how it works, what it helps with, the one-line limit, how to customise), then how to get it from praxikit.com (copy the command, or copy the prompt), then a very short Praxikit summary (a library you can search; an account keeps your own collection; submit a missing kit with a repository link).
+- **Voice:** natural pace, short phrases generated one by one with fixed seeds, light enhancement (de-ess, compressor, presence), 0.5 s lead-in, -14 LUFS. No time-stretching (it smears).
+- **Cadence:** replaces "up to 3 a day": 2 to 3 kit reels and 1 top-5 a week, until quality and results justify more. Daily top-5 is skipped (rankings barely change daily; a reel costs 1 to 2 hours on a CPU laptop).
+- **Posting stays manual at first**; official API publishing (8c) comes later.
+
+### Templates (in build order)
+1. **Kit spotlight** (flagship, pilot done).
+2. **Weekly top 5 by star gain**, not total stars; needs a weekly star snapshot. Wording: "most starred" or "growing fastest", never "best". Only catalogue kits. Facts come only from the listing (description, stars, licence); any other claim needs owner approval.
+3. **Themed top 5** (CRM, databases, marketing, optimisation ...): the same template with a tag filter.
+4. **Evergreen**: "collections" and "submit a kit" (made once).
+
+### Mascot and format ideas
+- **Co-star "sceptic"** (agreed): a second small mascot asks the objection ("but is it safe?") and Kito answers, carrying the caveat with humour. At most 15 to 20 % of the words, and a clearly different voice from a second free engine (Kokoro is MIT/Apache), tested on a short sample first.
+- **Gesture library**, added gradually and picked by phrase type: head tilt (question), arms crossed (limit), hop (success), shrug, hands on hips, ta-da, lean-in, thumbs-up, finger counting, double-take.
+- Hook in the first second (open on the result, not the name); a visual change every 2 to 3 s; larger breathing room around highlights and no overlapping callouts.
+- Hook A/B variants; burned-in captions plus a separate SRT; light sound design (whoosh and pop about 20 dB under the voice).
+
+### Automation and the Telegram bot
+- Generator: kit URL in, fact sheet from the README and listing, owner approves, reel out, through a quality gate (blind transcript at least 98 % of the script, first word within 0.15 s, pauses at most 0.7 s, -14 LUFS, safe zones, no claim outside the fact sheet).
+- **Telegram bot, notify first:** sends each draft with caption, links and the facts used, with Approve and Reject buttons, and reports posts. The bot answers only the owner's chat id.
+- **Then triggers** ("CRM today", "top 5 DB"): the request is queued and any machine that is on picks it up (or a hosted runner later) and sends the result back.
+- Secrets: GitHub Actions secrets for hosted jobs; per-machine values entered once by `setup` into an ignored local file; the repository carries only `.env.example` (names, no values). Never commit a token, even to a private repository; a leaked bot token is revoked in BotFather.
+
+### Portability rule (applies to everything above)
+The pipeline must not depend on one computer. A new machine needs only: clone, one `setup` command, `make-reel <kit>`.
+- Pinned dependencies (lockfiles; Python 3.11, `setuptools<81`, `truststore` for corporate proxies); models downloaded into a cache by `setup`; a `doctor` command reports what is missing.
+- Hardware auto-detection: CUDA GPU for the voice when present, else CPU; real GPU for the Chrome render when present, else software; hardware video encoder when present. A GPU laptop should need no change.
+- State lives in the repository or the cloud, not on the laptop: job queue, ledger of reels, weekly star snapshots, approved fact sheets, chosen voice takes. Throwaway items (models, venv, frames) live in an ignored cache.
+- Finished videos are delivered by Telegram (and optionally kept as release assets in the private repository).
+- Light jobs (stars, fact sheets, notifications, ledger) can run on GitHub Actions; heavy jobs (voice, render) run on whichever machine is available. Docker or a hosted GPU runner is optional later.
+- Settings: one readable `config` file in the repository (voice, mascot and size, thresholds, templates, cadence, filters). A settings page comes later, in the Marketing tab, once the config settles.
+
+### Analytics and a marketing dashboard
+- Not a CRM yet (there are no customers); a marketing and analytics dashboard. First close the loop: a tracked link per reel (`/go/<kit>?src=reel-<kit>`, no personal data) and a privacy-friendly count of copy-prompt clicks.
+- Stages: (1) a ledger file in the private marketing repository, one row per reel (kit, template, date, platform, link, views), plus Cloudflare Web Analytics and Search Console; (2) a Marketing tab in the existing Admin area for maintainers, charting the ledger, traffic and copy clicks; (3) when payments exist, the payment provider's reports, ideally a merchant-of-record provider so tax and invoicing are not ours to build.
+- The dashboard's data stays out of the public site repository (private repo or an authenticated Worker). Open question: whether a full dashboard app belongs in `praxikit` (internal tooling) or `royal-programmer` (apps); decide when we get there.
+
+### Next reel round (proposed; waiting for owner go-ahead)
+- Fix the quiet "It's free," phrase (about 3 dB under its neighbours) and say "three and a half thousand stars" to match the on-screen 3.5k.
+- Roomier highlight borders; move the "3.5k stars / MIT licence" callout so it does not overlap the repository screenshot.
+- Remove the on-video AI label; trim and re-time to about 65 to 70 s without stretching the audio; test pace between 0.9 and 1.0.
+- Six or more new gestures; then the co-star sample (second voice test), top-5 template, Telegram notify, ledger and tracked links.
+
+### Open decisions for the owner
+- "Free" wording for the account and library.
+- Posting automation timing (manual first).
+- Where the dashboard code lives (`praxikit` or `royal-programmer`).
+- Pending owner actions elsewhere: claim `praxikithq` handles, Search Console, directory submissions, the Worker secret `GITHUB_ORG_TOKEN`.
