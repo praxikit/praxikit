@@ -1412,13 +1412,13 @@
     "kind": "skill",
     "source": "recommended",
     "added": "2026-11-17",
-    "commit": "a7d8ee075f06e624024beac0d4485b179a5e16ab",
-    "checks": "no-flags-found",
     "tags": [
       "writing",
       "editing",
       "text"
     ],
+    "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
+    "checks": "no-flags-found",
     "found": {
       "files": 23,
       "checks": [
@@ -1464,7 +1464,7 @@
         }
       ]
     },
-    "read": "2026-12-13",
+    "read": "2026-12-20",
     "reader": "scan",
     "readCommit": "b48c832f0f809c1b5658edbb838c2521b72f2413"
   },

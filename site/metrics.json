@@ -8,19 +8,19 @@
   "https://github.com/addyosmani/agent-skills": {
     "stars": 126000,
     "licence": "MIT",
-    "pushed": "2026-12-03",
+    "pushed": "2026-12-17",
     "archived": false
   },
   "https://github.com/anthropics/claude-plugins-official": {
-    "stars": 50200,
+    "stars": 50300,
     "licence": "Apache-2.0",
     "pushed": "2026-12-17",
     "archived": false
   },
   "https://github.com/blader/humanizer": {
-    "stars": 82300,
+    "stars": 82700,
     "licence": "MIT",
-    "pushed": "2026-12-10",
+    "pushed": "2026-12-17",
     "archived": false
   },
   "https://github.com/brave/brave-search-mcp-server": {
@@ -42,13 +42,13 @@
     "archived": false
   },
   "https://github.com/cloudflare/security-audit-skill": {
-    "stars": 88900,
+    "stars": 89100,
     "licence": "MIT",
     "pushed": "2026-12-17",
     "archived": false
   },
   "https://github.com/coreyhaines31/marketingskills": {
-    "stars": 67100,
+    "stars": 67300,
     "licence": "MIT",
     "pushed": "2026-12-17",
     "archived": false
@@ -114,7 +114,7 @@
     "archived": false
   },
   "https://github.com/microsoft/playwright-mcp": {
-    "stars": 41200,
+    "stars": 41300,
     "licence": "Apache-2.0",
     "pushed": "2026-12-17",
     "archived": false
@@ -132,7 +132,7 @@
     "archived": false
   },
   "https://github.com/obsidianmd/obsidian-skills": {
-    "stars": 59300,
+    "stars": 59400,
     "licence": "MIT",
     "pushed": "2026-12-10",
     "archived": false
@@ -156,7 +156,7 @@
     "archived": false
   },
   "https://github.com/Vincentwei1021/video-shotcraft": {
-    "stars": 27900,
+    "stars": 28000,
     "licence": "Apache-2.0",
     "pushed": "2026-12-17",
     "archived": false
