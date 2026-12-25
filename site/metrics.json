@@ -12,13 +12,13 @@
     "archived": false
   },
   "https://github.com/anthropics/claude-plugins-official": {
-    "stars": 50500,
+    "stars": 50600,
     "licence": "Apache-2.0",
-    "pushed": "2026-12-17",
+    "pushed": "2026-12-24",
     "archived": false
   },
   "https://github.com/blader/humanizer": {
-    "stars": 84100,
+    "stars": 84300,
     "licence": "MIT",
     "pushed": "2026-12-24",
     "archived": false
@@ -42,13 +42,13 @@
     "archived": false
   },
   "https://github.com/cloudflare/security-audit-skill": {
-    "stars": 90000,
+    "stars": 90200,
     "licence": "MIT",
     "pushed": "2026-12-17",
     "archived": false
   },
   "https://github.com/coreyhaines31/marketingskills": {
-    "stars": 68200,
+    "stars": 68400,
     "licence": "MIT",
     "pushed": "2026-12-17",
     "archived": false
@@ -56,7 +56,7 @@
   "https://github.com/crystaldba/postgres-mcp": {
     "stars": 3600,
     "licence": "MIT",
-    "pushed": "2026-12-17",
+    "pushed": "2026-12-24",
     "archived": false
   },
   "https://github.com/Flux159/mcp-server-kubernetes": {
@@ -114,25 +114,25 @@
     "archived": false
   },
   "https://github.com/microsoft/playwright-mcp": {
-    "stars": 41400,
+    "stars": 41500,
     "licence": "Apache-2.0",
     "pushed": "2026-12-17",
     "archived": false
   },
   "https://github.com/modelcontextprotocol/servers": {
-    "stars": 93100,
+    "stars": 93200,
     "licence": "NOASSERTION",
     "pushed": "2026-12-17",
     "archived": false
   },
   "https://github.com/obra/superpowers": {
-    "stars": 343000,
+    "stars": 344000,
     "licence": "MIT",
     "pushed": "2026-12-24",
     "archived": false
   },
   "https://github.com/obsidianmd/obsidian-skills": {
-    "stars": 59800,
+    "stars": 59900,
     "licence": "MIT",
     "pushed": "2026-12-10",
     "archived": false
@@ -156,7 +156,7 @@
     "archived": false
   },
   "https://github.com/Vincentwei1021/video-shotcraft": {
-    "stars": 28800,
+    "stars": 28900,
     "licence": "Apache-2.0",
     "pushed": "2026-12-24",
     "archived": false
