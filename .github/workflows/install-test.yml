@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 26
       # a pinned version, so a new release cannot change the result by itself; raise it on purpose
       - name: Install the Claude Code command (pinned)
         run: npm install --global @anthropic-ai/claude-code@2.1.334

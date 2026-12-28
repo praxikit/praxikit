@@ -14,7 +14,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 26
       - name: Manifests are valid JSON
         run: |
           for f in .claude-plugin/marketplace.json schema/kit.schema.json kits/*/kit.json kits/*/plugin/.claude-plugin/plugin.json kits/*/plugin/hooks/hooks.json kits/*/plugin/*.json; do
