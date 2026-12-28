@@ -17,6 +17,7 @@ import { signToken, verifyToken, randomToken, safeEqual, parseCookies, cookie, h
 import { authorizeUrl, exchangeCode, getUser, decideRole, decideRoleByLogin } from "./lib/github.mjs";
 import { parseRepo, fetchRepoInfo, isAuthor, alreadyListed, fetchListings, precheck, UserError, latestCommit } from "./lib/repo.mjs";
 import { storeFor } from "./lib/store.mjs";
+import { cleanSnapshot, ingestAllowed, marketingPage, MAX_BODY } from "./lib/marketing.mjs";
 import { parseTags } from "./lib/tags.mjs";
 import { dispatchApprove, dispatchEdit, dispatchRemove, dispatchUpdate, dispatchScan, syncPublishing, syncScans, publishingConfigured, changeRuns, inFlight } from "./lib/publish.mjs";
 import { notifyOwner, rememberContext } from "./lib/notify.mjs";
@@ -689,6 +690,31 @@ async function overLimit(env, request) {
   try { const { success } = await env.LIMITER.limit({ key: request.headers.get("CF-Connecting-IP") ?? "unknown" }); return !success; } catch { return false; }
 }
 
+/** The marketing repository pushes a status snapshot here. Only a Bearer token (write-only) opens it; no session, no cookies. */
+async function marketingIngest(request, env) {
+  const json = (o, status) => send(JSON.stringify(o), { status, type: "application/json" });
+  const who = await ingestAllowed(request, env);
+  if (who === "off") return json({ error: "not_configured" }, 503);
+  if (who !== "yes") return json({ error: "unauthorized" }, 401);
+  const store = storeFor(env); if (!store) return json({ error: "no_database" }, 503);
+  let text; try { text = await request.text(); } catch { return json({ error: "bad_body" }, 400); }
+  if (text.length > MAX_BODY) return json({ error: "too_large" }, 413);
+  let raw; try { raw = JSON.parse(text); } catch { return json({ error: "bad_json" }, 400); }
+  const snap = cleanSnapshot(raw); if (!snap) return json({ error: "bad_snapshot" }, 422);
+  try { await store.addSnapshot(snap.takenAt, JSON.stringify(snap)); } catch { return json({ error: "store_failed" }, 500); }
+  return json({ ok: true, takenAt: snap.takenAt }, 200);
+}
+
+async function marketingView(request, env) {
+  const s = await sessionOf(request, env);
+  if (!s) return send(signInPage("", { return: hereOf(request) }));
+  if (s.role !== "admin") return notMaintainer(request, env, s, "see the marketing page");
+  let rows = []; const store = storeFor(env);
+  if (store) { try { rows = await store.snapshots(90); } catch { /* the page says nothing has arrived */ } }
+  const all = rows.map((r) => { try { return JSON.parse(r.body); } catch { return null; } }).filter(Boolean);
+  return send(marketingPage({ session: s, snap: all[0] ?? null, history: all.slice().reverse() }));
+}
+
 async function route(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -706,7 +732,7 @@ async function route(request, env) {
   if (path === "/assets/app.css") return send(CSS, { type: "text/css; charset=utf-8", cache: "public, max-age=3600" });
 
   if ((path.startsWith("/api/") || path === "/auth/login") && (await overLimit(env, request))) return send(JSON.stringify({ error: "slow", message: "Too many requests. Try again in a minute." }), { status: 429, type: "application/json" });
-  if (method === "POST" && Number(request.headers.get("Content-Length") ?? 0) > 20_000) return send(messagePage("Too large", "That request is too large.", false), { status: 413 });
+  if (method === "POST" && Number(request.headers.get("Content-Length") ?? 0) > (path === "/api/marketing/ingest" ? MAX_BODY : 20_000)) return send(messagePage("Too large", "That request is too large.", false), { status: 413 });
   const problem = configProblem(env);
   if (problem) return send(messagePage("Not configured", "This admin app is missing configuration. The owner needs to finish the setup.", false), { status: 503 });
 
@@ -777,6 +803,8 @@ async function route(request, env) {
     return accountRoutes(request, env, url, path, method);
   }
   if (["/api/counts", "/api/community", "/api/item", "/api/vote", "/api/note", "/api/note/delete", "/api/note/report"].includes(path)) return communityRoutes(request, env, url, path, method);
+  if (path === "/api/marketing/ingest" && method === "POST") return marketingIngest(request, env);
+  if (path === "/admin/marketing" && method === "GET") return marketingView(request, env);
   if (path === "/admin/notes" || path === "/admin/notes/decide") return notesAdmin(request, env, url, path, method);
   if (path === "/contributors" || path.startsWith("/u/")) return contributorRoutes(request, env, path, method);
   if (path === "/requests" || path.startsWith("/requests/")) return requestRoutes(request, env, url, path, method);

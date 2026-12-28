@@ -22,6 +22,7 @@ Private vulnerability reporting is on for this repository: <https://github.com/p
 | `GITHUB_ORG_TOKEN` | Worker secret | Read organisation membership only | Yearly (fine-grained token, Members: read) |
 | `GITHUB_DISPATCH_TOKEN` | Worker secret | Start the publish, scan, edit and remove workflows | Yearly (Actions: read and write on this repository only) |
 | `NTFY_TOPIC` | Worker secret (set with `sync-secret`) | Where alerts to the owner are sent; anyone who learns it could read them | Change it if it leaks; messages carry no private text |
+| `MARKETING_INGEST_TOKEN` | Worker secret (set with `sync-secret`) and a secret in `praxikit/marketing` | Write-only: lets the marketing repository send its daily status snapshot to `/api/marketing/ingest`. It cannot read anything and does not open any page. At least 24 characters | Yearly, or if it leaks: set the new value in both places |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub repository secrets | Deploy and migrate. This token is broad (Workers, routes, DNS, D1): keep it only in the deploy and migrate steps | Yearly, or when anyone leaves |
 
 ## Backups and recovery

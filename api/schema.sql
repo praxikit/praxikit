@@ -123,3 +123,11 @@ CREATE INDEX IF NOT EXISTS events_lookup ON events (user_id, kind, created_at);
 CREATE INDEX IF NOT EXISTS collection_by_item ON collection (item);
 CREATE INDEX IF NOT EXISTS submissions_repo_nocase ON submissions (repo_url COLLATE NOCASE);
 CREATE UNIQUE INDEX IF NOT EXISTS users_login_unique ON users (login COLLATE NOCASE);
+
+-- Marketing status snapshots (migration 0011): the latest is shown on /admin/marketing, about 90 days are kept for the trend charts.
+CREATE TABLE IF NOT EXISTS marketing_snapshots (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  taken_at TEXT NOT NULL,
+  body TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS marketing_snapshots_taken ON marketing_snapshots (taken_at);
