@@ -16,7 +16,7 @@ What a listing means, how reports and removals work: **https://praxikit.com/poli
 
 ## Setup
 
-You need Node 22. There are no dependencies to install.
+You need Node 26 (the version is in `.nvmrc`; 24 also works). There are no dependencies to install.
 
 ```
 node site/build.mjs --out /tmp/praxikit-site      # build the site (a folder you choose)
