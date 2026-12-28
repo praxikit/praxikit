@@ -246,6 +246,10 @@ When something waits for review (a first submission, note or request from a pers
 
 Without the secret, nothing is sent and nothing else changes.
 
+### Marketing page (2026-12-28)
+
+`/admin/marketing` (maintainers only) draws a private status snapshot that the marketing repository posts daily to `POST /api/marketing/ingest` with `Authorization: Bearer <MARKETING_INGEST_TOKEN>`. The token is write-only: it opens nothing else, and without it the endpoint answers 503. Every field is cleaned (unknown fields dropped, strings cut, links must be https, lists capped, 200 KB limit) and drawn escaped, as plain HTML and inline SVG, with no scripts. Snapshots are kept 90 days. Setup, once: run the migration (`gh workflow run migrate.yml -f file=0011_marketing.sql`), set the secret in both repositories with the same value, then `gh workflow run sync-secret.yml -f name=MARKETING_INGEST_TOKEN`. Tests: `api/test-marketing.mjs`.
+
 ### Hardening notes (2026-11-17)
 
 `api/migrations/0010_events.sql` adds an event log (limits and strikes), indexes for the public reads, and a unique case-insensitive login. Run it once: `gh workflow run migrate.yml -f file=0010_events.sql`. The Worker also uses an optional `LIMITER` rate-limit binding (120 reads a minute per visitor) declared in `wrangler.toml`. See `docs/security.md`.

@@ -210,6 +210,13 @@ export function d1Store(db) {
     },
     async notesOf(userId) { return (await db.prepare("SELECT item, text, status, created_at FROM notes WHERE user_id = ?").bind(userId).all()).results ?? []; },
     async votesOf(userId) { return (await db.prepare("SELECT item, created_at FROM votes WHERE user_id = ?").bind(userId).all()).results ?? []; },
+    /** Stores one marketing snapshot (already cleaned) and forgets those older than the keep window. */
+    async addSnapshot(takenAt, body, keepDays = 90) {
+      await db.prepare("INSERT INTO marketing_snapshots (taken_at, body) VALUES (?, ?)").bind(takenAt, body).run();
+      await db.prepare("DELETE FROM marketing_snapshots WHERE taken_at < ?").bind(new Date(Date.parse(takenAt) - keepDays * 86400000).toISOString()).run();
+    },
+    /** Newest first. */
+    async snapshots(limit = 90) { return (await db.prepare("SELECT body FROM marketing_snapshots ORDER BY taken_at DESC, id DESC LIMIT ?").bind(limit).all()).results ?? []; },
     async byUser(userId, limit = 20) { return (await db.prepare("SELECT * FROM submissions WHERE submitted_by_id = ? ORDER BY id DESC LIMIT ?").bind(userId, limit).all()).results ?? []; },
   };
 }

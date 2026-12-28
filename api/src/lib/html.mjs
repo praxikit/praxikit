@@ -112,6 +112,22 @@ const APP_CSS = `
 .app .badge-list{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
 .app .badge-list li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column}
 .app .danger-zone{margin-top:var(--s6)}
+.app .mk-today{display:grid;gap:var(--s3);grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin:var(--s4) 0}
+.app .mk-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:var(--s3) var(--s4)}
+.app .mk-card h3{margin:0 0 var(--s2);font-size:var(--fs-sm);color:var(--muted);font-weight:650}
+.app .mk-card p{margin:var(--s1) 0 0}.app .mk-big{font-size:var(--fs-lg);font-weight:800;font-variant-numeric:tabular-nums}
+.app .mk-chip{display:inline-block;padding:1px 10px;border-radius:99px;font-size:var(--fs-xs);font-weight:650;background:var(--bg2);color:var(--fg)}
+.app .mk-chip.mk-ok{background:var(--accent-bg);color:var(--accent)}.app .mk-chip.mk-warn{background:#fdf0d5;color:#7a4a00}.app .mk-chip.mk-bad{background:#fde4e4;color:#8a1c1c}
+.app .mk-two{display:grid;gap:var(--s5);grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.app .mk-bars{display:grid;grid-template-columns:minmax(11rem,max-content) minmax(0,1fr);gap:var(--s4);align-items:start}
+.app .mk-labels{list-style:none;margin:0;padding:0}.app .mk-labels li{display:flex;justify-content:space-between;gap:var(--s2);height:26px;line-height:26px;font-size:var(--fs-sm);white-space:nowrap}
+.app .mk-bars{margin-bottom:var(--s5)}
+.app .mk-bars svg{width:100%;display:block}
+.app .table-wrap:has(.mk-board){margin-bottom:var(--s5)}
+.app rect.mk-track{fill:var(--bg2)}.app rect.mk-fill.mk-ok{fill:var(--accent)}.app rect.mk-fill.mk-warn{fill:#d99a1f}.app rect.mk-fill.mk-bad{fill:#c43b3b}.app rect.mk-fill.mk-muted{fill:var(--muted)}
+.app .mk-spark{width:100%;height:60px}.app .mk-spark polyline{stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.app .mk-list{list-style:none;padding:0;margin:var(--s2) 0}.app .mk-list li{padding:var(--s2) 0;border-bottom:1px solid var(--line)}
+.app .mk-board th,.app .mk-board td{text-align:left}
 `;
 // the app's rules are the last cascade layer, after the site's three (the order is declared here too, because this file loads first)
 export const CSS = `@layer tokens, base, site, app;
@@ -197,7 +213,7 @@ ${busy.has(r.url) ? '<p class="muted">Update in progress. Its steps are in the l
 <p><button type="submit"${canPublish ? "" : " disabled"}>Update to <code>${esc(r.latest.slice(0, 7))}</code></button></p></form>` : '<p class="muted">The newest commit could not be read just now. Try again in a minute.</p>'}</li>`;
   return page("Updates — Praxikit", `${nav(session)}
 <h1>Updates</h1>
-<nav class="adm-tabs" aria-label="Maintainer areas"><a href="/admin">Submissions</a><a href="/admin/updates" aria-current="page">Updates${rows.length ? ` <span class="n">${rows.length}</span>` : ""}</a><a href="/admin/listings">Live listings</a></nav>
+<nav class="adm-tabs" aria-label="Maintainer areas"><a href="/admin">Submissions</a><a href="/admin/updates" aria-current="page">Updates${rows.length ? ` <span class="n">${rows.length}</span>` : ""}</a><a href="/admin/listings">Live listings</a><a href="/admin/marketing">Marketing</a></nav>
 ${flash ? `<p class="ok">${esc(flash)}</p>` : ""}${error ? `<p class="note">${esc(error)}</p>` : ""}
 ${progressPanel(runs)}
 <p class="muted">Kits whose repository changed in files that run code (hooks, plugin or MCP configuration, install scripts, manifests that change scripts). Read the changes on GitHub, tick the box, and update: the listing keeps its wording and records the new commit, a fresh check and today's date. Needs a sign-in from the last 30 minutes.</p>
@@ -290,7 +306,7 @@ export function adminPage({ session, env, queueError, noteCount = 0, requestCoun
   const recentRows = (recent ?? []).map((s) => `<tr><td><a class="row-link" href="/admin/submissions/${Number(s.id)}">${esc(s.name)}</a></td><td>${chip([s.status, s.status === "approved" ? "ok" : "muted"])}</td><td>${esc(s.status === "approved" ? (PUBLISH[s.publish_state] ?? s.publish_state) : s.status === "rejected" ? s.decision_note : "")}</td><td>${esc(s.decided_by)}</td><td title="${esc(String(s.decided_at).slice(0, 10))}">${esc(ago(s.decided_at))}</td></tr>`).join("");
   return page("Admin — Praxikit", `${nav(session)}
 <h1>Catalogue admin</h1>
-<nav class="adm-tabs" aria-label="Maintainer areas"><a href="/admin" aria-current="page">Submissions${subs ? ` <span class="n">${subs.length}</span>` : ""}</a><a href="/admin/notes">Notes${noteCount ? ` <span class="n">${Number(noteCount)}</span>` : ""}</a><a href="/admin/requests">Requests${requestCount ? ` <span class="n">${Number(requestCount)}</span>` : ""}</a><a href="/admin/updates">Updates${updateCount ? ` <span class="n">${Number(updateCount)}</span>` : ""}</a><a href="/admin/listings">Live listings</a></nav>
+<nav class="adm-tabs" aria-label="Maintainer areas"><a href="/admin" aria-current="page">Submissions${subs ? ` <span class="n">${subs.length}</span>` : ""}</a><a href="/admin/notes">Notes${noteCount ? ` <span class="n">${Number(noteCount)}</span>` : ""}</a><a href="/admin/requests">Requests${requestCount ? ` <span class="n">${Number(requestCount)}</span>` : ""}</a><a href="/admin/updates">Updates${updateCount ? ` <span class="n">${Number(updateCount)}</span>` : ""}</a><a href="/admin/listings">Live listings</a><a href="/admin/marketing">Marketing</a></nav>
 <p class="muted">You can maintain the catalogue because you are ${via}. Keys: <kbd>j</kbd> and <kbd>k</kbd> move down and up the list, <kbd>Enter</kbd> opens.</p>
 ${flash ? `<p class="ok">${esc(flash)}</p>` : ""}
 ${subs ? `<h2>New submissions (${subs.length})</h2>${subRows ? `<table class="queue" data-rows><thead><tr><th>Repository</th><th>Type</th><th>As</th><th>Licence</th><th>Quick check</th><th>Full checks</th><th>By</th><th>Opened</th></tr></thead><tbody>${subRows}</tbody></table><p class="muted">Open one to approve or reject it.</p>` : '<p class="muted">Nothing is waiting.</p>'}` : ""}

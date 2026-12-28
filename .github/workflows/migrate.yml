@@ -1,7 +1,7 @@
 name: migrate
 # Applies one database migration to the live database (Cloudflare D1), using the repository secrets that the deploy workflow uses.
 # Only migrations that are safe to run more than once are offered (every statement is IF NOT EXISTS). Run it from the Actions tab,
-# or:  gh workflow run migrate.yml -f file=0010_events.sql
+# or:  gh workflow run migrate.yml -f file=0011_marketing.sql
 on:
   workflow_dispatch:
     inputs:
@@ -15,6 +15,7 @@ on:
           - 0008_profiles.sql
           - 0009_requests.sql
           - 0010_events.sql
+          - 0011_marketing.sql
 permissions:
   contents: read
 concurrency:
@@ -46,7 +47,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           case "$MIGRATION" in
-            0006_accounts.sql|0007_community.sql|0008_profiles.sql|0009_requests.sql|0010_events.sql) ;;
+            0006_accounts.sql|0007_community.sql|0008_profiles.sql|0009_requests.sql|0010_events.sql|0011_marketing.sql) ;;
             *) echo "::error::That migration is not offered here."; exit 1 ;;
           esac
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then

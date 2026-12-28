@@ -2,6 +2,7 @@
 # Deploy from this folder with:  npx wrangler deploy      (it builds the site first; see [build])
 # Secrets are NOT stored here. Set them with:        npx wrangler secret put GITHUB_CLIENT_SECRET
 #                                                    npx wrangler secret put SESSION_SECRET
+#                                                    (MARKETING_INGEST_TOKEN is copied in by the sync-secret workflow; see api/README.md)
 name = "praxikit-admin"
 main = "src/index.mjs"
 compatibility_date = "2026-11-01"
