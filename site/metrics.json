@@ -12,13 +12,13 @@
     "archived": false
   },
   "https://github.com/anthropics/claude-plugins-official": {
-    "stars": 50800,
+    "stars": 50900,
     "licence": "Apache-2.0",
     "pushed": "2026-12-24",
     "archived": false
   },
   "https://github.com/blader/humanizer": {
-    "stars": 85300,
+    "stars": 85600,
     "licence": "MIT",
     "pushed": "2026-12-24",
     "archived": false
@@ -30,7 +30,7 @@
     "archived": false
   },
   "https://github.com/ckreiling/mcp-server-docker": {
-    "stars": 766,
+    "stars": 767,
     "licence": "GPL-3.0",
     "pushed": "2026-08-06",
     "archived": false
@@ -42,13 +42,13 @@
     "archived": false
   },
   "https://github.com/cloudflare/security-audit-skill": {
-    "stars": 90700,
+    "stars": 91000,
     "licence": "MIT",
     "pushed": "2026-12-17",
     "archived": false
   },
   "https://github.com/coreyhaines31/marketingskills": {
-    "stars": 69000,
+    "stars": 69300,
     "licence": "MIT",
     "pushed": "2026-12-24",
     "archived": false
@@ -90,7 +90,7 @@
     "archived": false
   },
   "https://github.com/hustcc/mcp-mermaid": {
-    "stars": 659,
+    "stars": 660,
     "licence": "MIT",
     "pushed": "2026-05-14",
     "archived": false
@@ -132,13 +132,13 @@
     "archived": false
   },
   "https://github.com/obsidianmd/obsidian-skills": {
-    "stars": 60100,
+    "stars": 60200,
     "licence": "MIT",
     "pushed": "2026-12-10",
     "archived": false
   },
   "https://github.com/OthmanAdi/planning-with-files": {
-    "stars": 28800,
+    "stars": 28900,
     "licence": "MIT",
     "pushed": "2026-12-24",
     "archived": false
@@ -156,7 +156,7 @@
     "archived": false
   },
   "https://github.com/Vincentwei1021/video-shotcraft": {
-    "stars": 29600,
+    "stars": 29800,
     "licence": "Apache-2.0",
     "pushed": "2026-12-24",
     "archived": false
