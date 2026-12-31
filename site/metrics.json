@@ -1,6 +1,6 @@
 {
   "https://github.com/54yyyu/zotero-mcp": {
-    "stars": 6700,
+    "stars": 6800,
     "licence": "MIT",
     "pushed": "2026-12-17",
     "archived": false
@@ -12,13 +12,13 @@
     "archived": false
   },
   "https://github.com/anthropics/claude-plugins-official": {
-    "stars": 50900,
+    "stars": 51000,
     "licence": "Apache-2.0",
     "pushed": "2026-12-24",
     "archived": false
   },
   "https://github.com/blader/humanizer": {
-    "stars": 86000,
+    "stars": 86200,
     "licence": "MIT",
     "pushed": "2026-12-24",
     "archived": false
@@ -42,13 +42,13 @@
     "archived": false
   },
   "https://github.com/cloudflare/security-audit-skill": {
-    "stars": 91300,
+    "stars": 91500,
     "licence": "MIT",
     "pushed": "2026-12-17",
     "archived": false
   },
   "https://github.com/coreyhaines31/marketingskills": {
-    "stars": 69600,
+    "stars": 70300,
     "licence": "MIT",
     "pushed": "2026-12-24",
     "archived": false
@@ -72,9 +72,9 @@
     "archived": false
   },
   "https://github.com/github/github-mcp-server": {
-    "stars": 35600,
+    "stars": 35700,
     "licence": "MIT",
-    "pushed": "2026-12-24",
+    "pushed": "2026-12-31",
     "archived": false
   },
   "https://github.com/GLips/Figma-Context-MCP": {
@@ -122,13 +122,13 @@
   "https://github.com/modelcontextprotocol/servers": {
     "stars": 93300,
     "licence": "NOASSERTION",
-    "pushed": "2026-12-24",
+    "pushed": "2026-12-31",
     "archived": false
   },
   "https://github.com/obra/superpowers": {
     "stars": 346000,
     "licence": "MIT",
-    "pushed": "2026-12-24",
+    "pushed": "2026-12-31",
     "archived": false
   },
   "https://github.com/obsidianmd/obsidian-skills": {
@@ -152,11 +152,11 @@
   "https://github.com/upstash/context7": {
     "stars": 67200,
     "licence": "MIT",
-    "pushed": "2026-12-24",
+    "pushed": "2026-12-31",
     "archived": false
   },
   "https://github.com/Vincentwei1021/video-shotcraft": {
-    "stars": 29900,
+    "stars": 30100,
     "licence": "Apache-2.0",
     "pushed": "2026-12-24",
     "archived": false
@@ -164,13 +164,13 @@
   "https://github.com/VoltAgent/awesome-claude-code-subagents": {
     "stars": 27600,
     "licence": "MIT",
-    "pushed": "2026-12-17",
+    "pushed": "2026-12-31",
     "archived": false
   },
   "https://github.com/voska/hass-mcp": {
     "stars": 352,
     "licence": "MIT",
-    "pushed": "2026-12-24",
+    "pushed": "2026-12-31",
     "archived": false
   }
 }
