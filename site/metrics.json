@@ -12,13 +12,13 @@
     "archived": false
   },
   "https://github.com/anthropics/claude-plugins-official": {
-    "stars": 51000,
+    "stars": 51100,
     "licence": "Apache-2.0",
-    "pushed": "2026-12-24",
+    "pushed": "2026-12-31",
     "archived": false
   },
   "https://github.com/blader/humanizer": {
-    "stars": 86200,
+    "stars": 86400,
     "licence": "MIT",
     "pushed": "2026-12-24",
     "archived": false
@@ -26,7 +26,7 @@
   "https://github.com/brave/brave-search-mcp-server": {
     "stars": 1700,
     "licence": "MIT",
-    "pushed": "2026-12-17",
+    "pushed": "2026-12-31",
     "archived": false
   },
   "https://github.com/ckreiling/mcp-server-docker": {
@@ -42,13 +42,13 @@
     "archived": false
   },
   "https://github.com/cloudflare/security-audit-skill": {
-    "stars": 91500,
+    "stars": 91600,
     "licence": "MIT",
     "pushed": "2026-12-17",
     "archived": false
   },
   "https://github.com/coreyhaines31/marketingskills": {
-    "stars": 70300,
+    "stars": 70500,
     "licence": "MIT",
     "pushed": "2026-12-24",
     "archived": false
@@ -90,7 +90,7 @@
     "archived": false
   },
   "https://github.com/hustcc/mcp-mermaid": {
-    "stars": 661,
+    "stars": 660,
     "licence": "MIT",
     "pushed": "2026-05-14",
     "archived": false
@@ -120,19 +120,19 @@
     "archived": false
   },
   "https://github.com/modelcontextprotocol/servers": {
-    "stars": 93300,
+    "stars": 93400,
     "licence": "NOASSERTION",
     "pushed": "2026-12-31",
     "archived": false
   },
   "https://github.com/obra/superpowers": {
-    "stars": 346000,
+    "stars": 347000,
     "licence": "MIT",
     "pushed": "2026-12-31",
     "archived": false
   },
   "https://github.com/obsidianmd/obsidian-skills": {
-    "stars": 60300,
+    "stars": 60400,
     "licence": "MIT",
     "pushed": "2026-12-10",
     "archived": false
@@ -140,7 +140,7 @@
   "https://github.com/OthmanAdi/planning-with-files": {
     "stars": 28900,
     "licence": "MIT",
-    "pushed": "2026-12-24",
+    "pushed": "2026-12-31",
     "archived": false
   },
   "https://github.com/supabase/mcp": {
@@ -156,7 +156,7 @@
     "archived": false
   },
   "https://github.com/Vincentwei1021/video-shotcraft": {
-    "stars": 30100,
+    "stars": 30200,
     "licence": "Apache-2.0",
     "pushed": "2026-12-24",
     "archived": false
