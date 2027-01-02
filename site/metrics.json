@@ -8,7 +8,7 @@
   "https://github.com/addyosmani/agent-skills": {
     "stars": 128000,
     "licence": "MIT",
-    "pushed": "2026-12-24",
+    "pushed": "2026-12-31",
     "archived": false
   },
   "https://github.com/anthropics/claude-plugins-official": {
@@ -18,7 +18,7 @@
     "archived": false
   },
   "https://github.com/blader/humanizer": {
-    "stars": 86400,
+    "stars": 86700,
     "licence": "MIT",
     "pushed": "2026-12-24",
     "archived": false
@@ -42,13 +42,13 @@
     "archived": false
   },
   "https://github.com/cloudflare/security-audit-skill": {
-    "stars": 91600,
+    "stars": 91800,
     "licence": "MIT",
     "pushed": "2026-12-17",
     "archived": false
   },
   "https://github.com/coreyhaines31/marketingskills": {
-    "stars": 70500,
+    "stars": 70700,
     "licence": "MIT",
     "pushed": "2026-12-24",
     "archived": false
@@ -62,7 +62,7 @@
   "https://github.com/Flux159/mcp-server-kubernetes": {
     "stars": 1600,
     "licence": "MIT",
-    "pushed": "2026-12-24",
+    "pushed": "2026-12-31",
     "archived": false
   },
   "https://github.com/freshtechbro/claudedesignskills": {
@@ -114,9 +114,9 @@
     "archived": false
   },
   "https://github.com/microsoft/playwright-mcp": {
-    "stars": 41700,
+    "stars": 41800,
     "licence": "Apache-2.0",
-    "pushed": "2026-12-24",
+    "pushed": "2026-12-31",
     "archived": false
   },
   "https://github.com/modelcontextprotocol/servers": {
@@ -132,7 +132,7 @@
     "archived": false
   },
   "https://github.com/obsidianmd/obsidian-skills": {
-    "stars": 60400,
+    "stars": 60500,
     "licence": "MIT",
     "pushed": "2026-12-10",
     "archived": false
@@ -150,19 +150,19 @@
     "archived": false
   },
   "https://github.com/upstash/context7": {
-    "stars": 67200,
+    "stars": 67300,
     "licence": "MIT",
     "pushed": "2026-12-31",
     "archived": false
   },
   "https://github.com/Vincentwei1021/video-shotcraft": {
-    "stars": 30200,
+    "stars": 30400,
     "licence": "Apache-2.0",
     "pushed": "2026-12-24",
     "archived": false
   },
   "https://github.com/VoltAgent/awesome-claude-code-subagents": {
-    "stars": 27600,
+    "stars": 27700,
     "licence": "MIT",
     "pushed": "2026-12-31",
     "archived": false
